@@ -12,21 +12,17 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.api.auth import auth_router
+from app.auth.tokens import AuthenticationError, TokenVerifier
 from app.config import Settings, get_settings
 from app.db.session import make_engine
+from app.schemas.common import ErrorResponse
 
 logger = logging.getLogger(__name__)
 
 
 class HealthResponse(BaseModel):
     status: str
-
-
-class ErrorResponse(BaseModel):
-    success: bool = False
-    error_code: str
-    retryable: bool
-    message: str
 
 
 class RequestLoggingMiddleware:
@@ -78,6 +74,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "console": {"class": "logging.StreamHandler", "formatter": "standard"}
                 },
                 "root": {"handlers": ["console"], "level": settings.log_level},
+                # OAuth callbacks carry codes in query strings; use our redacted request log.
+                "loggers": {"uvicorn.access": {"handlers": [], "propagate": False}},
             }
         )
         app.state.engine = make_engine(settings)
@@ -86,8 +84,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             app.state.engine.dispose()
 
-    app = FastAPI(title="Customer Support Resolution", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(
+        title="Customer Support Resolution",
+        version="0.1.0",
+        lifespan=lifespan,
+        swagger_ui_parameters={"persistAuthorization": False},
+        swagger_ui_init_oauth={
+            "clientId": settings.auth0_client_id or "",
+            "usePkceWithAuthorizationCodeGrant": True,
+            "scopes": "openid",
+            "additionalQueryStringParams": {"audience": settings.auth0_audience},
+        }
+        if settings.auth0_domain
+        else None,
+    )
+    app.state.token_verifier = TokenVerifier(settings) if settings.auth0_domain else None
     app.add_middleware(RequestLoggingMiddleware)
+    app.include_router(auth_router(settings))
+
+    @app.exception_handler(AuthenticationError)
+    async def authentication_error(request: Request, exc: AuthenticationError) -> JSONResponse:
+        error = ErrorResponse(error_code=exc.code, retryable=exc.retryable, message=exc.message)
+        headers = {"Cache-Control": "no-store"}
+        if exc.status == 401:
+            headers["WWW-Authenticate"] = "Bearer"
+        return JSONResponse(status_code=exc.status, content=error.model_dump(), headers=headers)
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

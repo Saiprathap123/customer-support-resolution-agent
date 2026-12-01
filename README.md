@@ -8,8 +8,10 @@ execute safely, and verify the outcome.
 
 Engineering foundation plus database schema: typed configuration, a minimal FastAPI
 application, PostgreSQL connection/readiness, 15 tenant-scoped application tables,
-Alembic migrations, local Compose, locked dependencies and CI. Synthetic seed data,
-authentication, ticket endpoints and refund execution are the next features.
+Alembic migrations, local Compose, locked dependencies and CI. Auth0 access-token
+validation and a verified-identity endpoint are implemented. Synthetic seed data is
+in a separate feature PR; resource authorization, ticket endpoints and refund execution
+are the next features.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -47,7 +49,7 @@ Copy-Item .env.example .env
 uv sync --locked
 docker compose up -d --wait postgres
 uv run --locked alembic upgrade head
-uv run --locked uvicorn app.main:create_app --factory --reload --host 127.0.0.1
+uv run --locked uvicorn app.main:create_app --factory --reload --host 127.0.0.1 --no-access-log
 ```
 
 On macOS/Linux, use `cp .env.example .env`; the remaining commands are the same.
@@ -63,15 +65,23 @@ API documentation: <http://127.0.0.1:8000/docs>.
 - `GET /ready`: executes a database query; returns 503 with `DATABASE_UNAVAILABLE` if
   PostgreSQL cannot be reached. It does not yet validate schema/migration readiness.
 - Both endpoints are intentionally unauthenticated and reveal no business data.
+- `GET /auth/me`: verified subject and issuer only. Requires a custom-API access token;
+  returns 503 when Auth0 is unconfigured. It grants no customer or staff permissions.
 
 Stop PostgreSQL with `docker compose stop postgres`; data is retained in its named volume.
 
 Configuration comes from environment variables and `.env`. Database and Langfuse secrets
 are redacted in settings representations. Langfuse variables are reserved configuration;
 trace export comes in a later Stage 1 feature. Request logs include generated request
-IDs, HTTP method, status and timing, not request bodies or authorization headers. Use
-`--no-access-log` with Uvicorn if request URLs/query strings should also be excluded
-from its separate access log.
+IDs, HTTP method, status and timing, not request bodies or authorization headers.
+The application disables Uvicorn access logging to avoid recording OAuth callback
+codes in query strings.
+
+Auth0 is optional for foundation checks. To enable it, configure `AUTH0_DOMAIN` and
+`AUTH0_AUDIENCE` together, plus a public SPA `AUTH0_CLIENT_ID` for Swagger login. Follow
+the [authentication walkthrough](docs/authentication-walkthrough.md) for the dashboard
+setup, manual login check, code responsibilities and security boundaries. No client
+secret is needed. Token tests require no hosted Auth0 account or network access.
 
 ## Checks and tests
 
