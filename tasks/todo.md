@@ -12,7 +12,7 @@
   - Verification: real PostgreSQL integration tests, including constraint-failure rollback.
   - Dependencies: slice 1. Files: app/db/seed.py, tests/integration/test_seed.py.
 - [x] Checkpoint: complete dataset persists and reruns safely in an isolated schema.
-- [ ] Slice 3: command and delivery
+- [x] Slice 3: command and delivery
   - Acceptance: documented module command, useful redacted errors, preview support,
     packaging and CI include the seed entry point.
   - Verification: CLI tests, full regression suite, build/install and manual seed twice.

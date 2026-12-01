@@ -26,11 +26,11 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["app"]
+packages = ["app", "scripts"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "/app", "/tests", "/migrations", "/alembic.ini", "/pyproject.toml", "/uv.lock",
+    "/app", "/scripts", "/tests", "/migrations", "/alembic.ini", "/pyproject.toml", "/uv.lock",
     "/README.md", "/.python-version",
 ]
 
