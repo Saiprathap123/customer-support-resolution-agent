@@ -78,7 +78,8 @@ will be checked independently when that workflow is built.
 - **401 / INVALID_ACCESS_TOKEN:** missing, malformed, expired or otherwise invalid token.
   A frontend ID token or a Management API token has the wrong audience.
 - **503 / AUTH_UNAVAILABLE:** authentication is unconfigured, or the key provider cannot
-  supply usable keys. Existing unexpired cached keys remain usable during an outage.
+  supply usable keys. Existing unexpired cached keys remain usable during network/HTTP
+  failures. Malformed provider key data clears the cache and fails closed.
 - `/health` and `/ready` stay public. Readiness currently checks PostgreSQL, not Auth0.
 - No roles, permissions, customer ownership or financial execution are implemented by
   this slice. Raw token claims must not become trusted database access parameters.

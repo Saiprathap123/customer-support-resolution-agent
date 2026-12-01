@@ -64,3 +64,14 @@ def test_environment_can_configure_database(monkeypatch: pytest.MonkeyPatch) -> 
 def test_invalid_auth0_configuration_is_rejected(settings, configuration):
     with pytest.raises(ValidationError):
         Settings(_env_file=None, database_url=settings.database_url, **configuration)
+
+
+@pytest.mark.parametrize("audience", ["https://", "https:///api", "https://?query"])
+def test_audience_requires_a_hostname(settings, audience):
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            database_url=settings.database_url,
+            auth0_domain="test.us.auth0.com",
+            auth0_audience=audience,
+        )

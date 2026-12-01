@@ -60,7 +60,12 @@ def jwks_server(monkeypatch, rsa_keys):
             assert timeout <= 5
             if server.error:
                 raise server.error
-            return io.BytesIO(json.dumps(server.payload).encode())
+            data = (
+                server.payload
+                if isinstance(server.payload, bytes)
+                else json.dumps(server.payload).encode()
+            )
+            return io.BytesIO(data)
 
     monkeypatch.setattr("jwt.jwks_client.urllib.request.build_opener", lambda *handlers: Opener())
     return server

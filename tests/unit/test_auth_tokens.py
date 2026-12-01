@@ -164,3 +164,19 @@ def test_malformed_provider_keys_are_service_errors(
     with pytest.raises(AuthenticationError) as error:
         TokenVerifier(auth_settings).verify(signed_token())
     assert error.value.status == 503
+
+
+def test_deeply_nested_header_is_an_invalid_token(auth_settings, jwks_server):
+    header = b'{"alg":"RS256","kid":' + b"[" * 5000 + b"0" + b"]" * 5000 + b"}"
+    token = base64.urlsafe_b64encode(header).decode().rstrip("=") + ".e30.c2ln"
+    with pytest.raises(AuthenticationError) as error:
+        TokenVerifier(auth_settings).verify(token)
+    assert error.value.status == 401
+    assert not jwks_server.requests
+
+
+def test_deeply_nested_provider_json_is_a_service_error(auth_settings, jwks_server, signed_token):
+    jwks_server.payload = b'{"keys":' + b"[" * 5000 + b"0" + b"]" * 5000 + b"}"
+    with pytest.raises(AuthenticationError) as error:
+        TokenVerifier(auth_settings).verify(signed_token())
+    assert error.value.status == 503

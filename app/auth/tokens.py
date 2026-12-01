@@ -43,7 +43,7 @@ class _Auth0Keys(PyJWKClient):
             return keys
         except PyJWKClientConnectionError:
             raise AuthenticationError(unavailable=True) from None
-        except (PyJWTError, ValueError, TypeError, KeyError, OSError):
+        except (PyJWTError, ValueError, TypeError, KeyError, OSError, RecursionError):
             if self.jwk_set_cache is not None:
                 self.jwk_set_cache.put(None)
             raise AuthenticationError(unavailable=True) from None

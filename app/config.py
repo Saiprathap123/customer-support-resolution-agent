@@ -1,6 +1,7 @@
 import re
 from functools import lru_cache
 from typing import Literal, Self
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -46,6 +47,7 @@ class Settings(BaseSettings):
             raise ValueError("AUTH0_DOMAIN must be an Auth0 hostname without a scheme or path")
         if self.auth0_audience and (
             not self.auth0_audience.startswith("https://")
+            or not urlsplit(self.auth0_audience).hostname
             or self.auth0_audience == f"https://{self.auth0_domain}/api/v2/"
             or any(character.isspace() for character in self.auth0_audience)
         ):
