@@ -1,3 +1,4 @@
+import re
 from functools import lru_cache
 from typing import Literal, Self
 
@@ -16,6 +17,9 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     database_url: SecretStr
     database_connect_timeout_seconds: int = Field(default=3, ge=1, le=30)
+    auth0_domain: str | None = None
+    auth0_audience: str | None = None
+    auth0_client_id: str | None = None
     langfuse_enabled: bool = False
     langfuse_public_key: str = ""
     langfuse_secret_key: SecretStr = SecretStr("")
@@ -31,6 +35,24 @@ class Settings(BaseSettings):
         if url.drivername != "postgresql+psycopg" or not url.host or not url.database:
             raise ValueError("DATABASE_URL must use postgresql+psycopg with a host and database")
         return value
+
+    @model_validator(mode="after")
+    def auth0_configuration(self) -> Self:
+        if bool(self.auth0_domain) != bool(self.auth0_audience):
+            raise ValueError("AUTH0_DOMAIN and AUTH0_AUDIENCE must be configured together")
+        if self.auth0_domain and not re.fullmatch(
+            r"[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*\.auth0\.com", self.auth0_domain
+        ):
+            raise ValueError("AUTH0_DOMAIN must be an Auth0 hostname without a scheme or path")
+        if self.auth0_audience and (
+            not self.auth0_audience.startswith("https://")
+            or self.auth0_audience == f"https://{self.auth0_domain}/api/v2/"
+            or any(character.isspace() for character in self.auth0_audience)
+        ):
+            raise ValueError("AUTH0_AUDIENCE must identify the custom HTTPS API")
+        if self.auth0_client_id and not self.auth0_domain:
+            raise ValueError("AUTH0_CLIENT_ID requires Auth0 API configuration")
+        return self
 
     @model_validator(mode="after")
     def langfuse_credentials(self) -> Self:

@@ -39,3 +39,28 @@ def test_environment_can_configure_database(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setenv("LANGFUSE_ENABLED", "false")
     settings = Settings(_env_file=None)
     assert settings.database_url.get_secret_value().endswith("/support")
+
+
+@pytest.mark.parametrize(
+    "configuration",
+    [
+        {"auth0_domain": "test.us.auth0.com"},
+        {"auth0_audience": "https://support-resolution.example/api"},
+        {"auth0_client_id": "public-client"},
+        {"auth0_domain": "https://test.us.auth0.com", "auth0_audience": "https://example.test/api"},
+        {"auth0_domain": "test.us.auth0.com/path", "auth0_audience": "https://example.test/api"},
+        {"auth0_domain": "localhost:8000", "auth0_audience": "https://example.test/api"},
+        {
+            "auth0_domain": "test.us.auth0.com.attacker.invalid",
+            "auth0_audience": "https://example.test/api",
+        },
+        {
+            "auth0_domain": "test.us.auth0.com",
+            "auth0_audience": "https://test.us.auth0.com/api/v2/",
+        },
+        {"auth0_domain": "test.us.auth0.com", "auth0_audience": "not-a-uri"},
+    ],
+)
+def test_invalid_auth0_configuration_is_rejected(settings, configuration):
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_url=settings.database_url, **configuration)
