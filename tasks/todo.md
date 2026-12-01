@@ -1,0 +1,20 @@
+# Seed-data feature tasks
+
+- [x] Slice 1: deterministic records
+  - Acceptance: stable IDs/UTC dates, fictional customer contacts, coherent amounts,
+    ownership and eight explicit complaint scenarios.
+  - Verification: focused unit tests, Ruff and a reviewed feature commit.
+  - Files: app/db/demo_data.py, tests/unit/test_demo_data.py, dependency lock.
+- [x] Checkpoint: record generation passes independently of PostgreSQL.
+- [ ] Slice 2: transactional database seeding
+  - Acceptance: atomic insertion, safe reruns, concurrent serialization, preservation
+    of existing rows and rejection of cross-tenant identity collisions.
+  - Verification: real PostgreSQL integration tests, including constraint-failure rollback.
+  - Dependencies: slice 1. Files: app/db/seed.py, tests/integration/test_seed.py.
+- [ ] Checkpoint: complete dataset persists and reruns safely in an isolated schema.
+- [ ] Slice 3: command and delivery
+  - Acceptance: documented module command, useful redacted errors, preview support,
+    packaging and CI include the seed entry point.
+  - Verification: CLI tests, full regression suite, build/install and manual seed twice.
+  - Dependencies: slice 2. Files: scripts/seed_data.py, pyproject.toml, CI, README, seed guide.
+- [ ] Final checkpoint: PR targets main, CI passes and walkthrough is ready for user review.
