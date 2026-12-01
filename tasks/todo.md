@@ -6,12 +6,12 @@
   - Verification: focused unit tests, Ruff and a reviewed feature commit.
   - Files: app/db/demo_data.py, tests/unit/test_demo_data.py, dependency lock.
 - [x] Checkpoint: record generation passes independently of PostgreSQL.
-- [ ] Slice 2: transactional database seeding
+- [x] Slice 2: transactional database seeding
   - Acceptance: atomic insertion, safe reruns, concurrent serialization, preservation
     of existing rows and rejection of cross-tenant identity collisions.
   - Verification: real PostgreSQL integration tests, including constraint-failure rollback.
   - Dependencies: slice 1. Files: app/db/seed.py, tests/integration/test_seed.py.
-- [ ] Checkpoint: complete dataset persists and reruns safely in an isolated schema.
+- [x] Checkpoint: complete dataset persists and reruns safely in an isolated schema.
 - [ ] Slice 3: command and delivery
   - Acceptance: documented module command, useful redacted errors, preview support,
     packaging and CI include the seed entry point.
