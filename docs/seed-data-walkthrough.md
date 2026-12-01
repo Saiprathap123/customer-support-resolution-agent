@@ -75,8 +75,11 @@ not current database contents. Query the database when inspecting subsequent cha
 
 Run the command only against development/test databases. The CLI accepts the application's
 development/test configuration, but the database URL remains the operator's responsibility.
-Errors do not print connection credentials or raw row values. Exit codes: 0 for success
-or preview, 1 for a database/conflict failure, 2 for invalid settings or arguments.
+Errors do not print connection credentials or raw row values. Save `.env` as UTF-8;
+unreadable configuration produces the same redacted settings error as invalid values.
+Exit codes: 0 for success/preview, 1 when database completion cannot be confirmed, 2 for
+invalid/unreadable settings or arguments. A lost connection during commit can leave the
+outcome uncertain; rerunning checks the stable IDs and safely inserts only missing rows.
 
 ## Dates, identities and limits
 

@@ -51,7 +51,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     try:
         settings = Settings()
-    except ValidationError:
+    except (ValidationError, UnicodeError, OSError):
         print(
             "Invalid application configuration; check environment variables and .env.",
             file=sys.stderr,
@@ -63,8 +63,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (SQLAlchemyError, SeedConflict):
         # Driver/validation errors may contain connection details or record values.
         print(
-            "SEED_FAILED: no new demo records committed. Check migrations, connectivity "
-            "and conflicting seed identities; existing records were preserved.",
+            "SEED_FAILED: could not confirm completion. Check migrations, connectivity "
+            "and conflicting seed identities, then rerun safely. "
+            "Existing rows are never overwritten.",
             file=sys.stderr,
         )
         return 1

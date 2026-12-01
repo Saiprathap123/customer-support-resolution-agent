@@ -25,6 +25,15 @@ def test_invalid_configuration_does_not_expose_its_values(monkeypatch, tmp_path,
     assert "secret-db-password" not in output.err + output.out
 
 
+def test_unreadable_encoding_returns_a_redacted_configuration_error(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text("DATABASE_URL=secret-config-value", encoding="utf-16")
+    assert main(["--apply"]) == 2
+    output = capsys.readouterr()
+    assert "configuration" in output.err.lower()
+    assert "secret-config-value" not in output.err + output.out
+
+
 def test_connection_failure_is_reported_without_credentials(monkeypatch, capsys):
     monkeypatch.setenv(
         "DATABASE_URL", "postgresql+psycopg://demo:secret-db-password@127.0.0.1:1/test"
