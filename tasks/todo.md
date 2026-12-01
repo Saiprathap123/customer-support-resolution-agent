@@ -17,4 +17,4 @@
     packaging and CI include the seed entry point.
   - Verification: CLI tests, full regression suite, build/install and manual seed twice.
   - Dependencies: slice 2. Files: scripts/seed_data.py, pyproject.toml, CI, README, seed guide.
-- [ ] Final checkpoint: PR targets main, CI passes and walkthrough is ready for user review.
+- [x] Final checkpoint: PR targets main, CI passes and walkthrough is ready for user review.
