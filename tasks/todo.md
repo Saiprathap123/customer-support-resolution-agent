@@ -9,7 +9,8 @@
 - [x] Pure deterministic policy, amount calculation and boundary reason codes.
 - [x] Fresh scoped facts, replayable runs/proposals and atomic audit evidence.
 - [x] Signed-token HTTP preview/assessment/history and manual walkthrough.
-- [ ] Eligibility regression/build checks, independent review and branch CI.
+- [x] Eligibility regression/build checks, independent review and branch CI (284 tests;
+      verified commit 53b96a0, run 46842232204). No slice-only PR opened.
 - [ ] Next commit group: reviewer decisions and approval validation.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 

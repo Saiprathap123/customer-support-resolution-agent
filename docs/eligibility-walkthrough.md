@@ -73,7 +73,7 @@ assessment; it does not reserve money or automatically supersede older proposals
 Customers can assess their own cases; support can assess within its tenant. Reviewers
 can preview/inspect but cannot create assessments. Other customers' cases and historical
 records return the same 404 as missing records. Caller-supplied amounts, tenant/customer
-IDs or policy versions are rejected with 422. Invalid/disabled access is denied before
+IDs or policy versions in the POST body are rejected with 422. Invalid/disabled access is denied before
 business data is exposed. No role or real account binding is created automatically.
 
 ## Reading the result
