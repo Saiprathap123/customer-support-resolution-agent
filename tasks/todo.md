@@ -17,7 +17,8 @@
       verified commit 093886e, run 46892966099). No approval-only PR opened.
 - [x] Safe reservation/settlement, stable keys, bounded dispatch history and crash recovery.
 - [x] Scoped execution/inspection/reconciliation/retry APIs and manual walkthrough.
-- [ ] Refund full regression/build, independent review and branch CI.
+- [x] Refund full regression/build, independent service review and branch CI (360 tests;
+      verified commit 51cb24c, run 46903455002). No refund-only PR opened.
 - [ ] Next commit group: verified ticket synchronization, independent retry and case completion.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 
