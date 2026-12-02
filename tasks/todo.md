@@ -11,7 +11,10 @@
 - [x] Signed-token HTTP preview/assessment/history and manual walkthrough.
 - [x] Eligibility regression/build checks, independent review and branch CI (284 tests;
       verified commit 53b96a0, run 46842232204). No slice-only PR opened.
-- [ ] Next commit group: reviewer decisions and approval validation.
+- [x] Reviewer request/decision/validation services, fixed request expiry and separate identities.
+- [x] Approval API, immutable decision replay, stale/expired conflict persistence and walkthrough.
+- [ ] Approval full regression/build, independent review and branch CI.
+- [ ] Next commit group: transactionally safe refund reservation, execution and reconciliation.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 
 ## Completed ticket API feature tasks

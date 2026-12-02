@@ -46,7 +46,9 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
 - [x] Ticket creation and scoped list/detail APIs with atomic audit evidence.
 - [x] Deterministic eligibility, full-order amount calculation and reason codes.
 - [x] Replayable assessment runs and immutable bounded proposals with scoped inspection.
-- [ ] Provider-backed investigation, reviewer decision, execution, workflow progression and manual
+- [x] Explicit approval requests, independent reviewer decisions and fresh approval validation.
+      Deadline is 24 hours from request; proposal initiator/requester cannot self-review.
+- [ ] Provider-backed investigation, execution, workflow progression and manual
       reconciliation APIs; minimum safe approval and execution path included here.
 - [ ] Durable refund reservation/idempotency and separate audit events.
 - [ ] Logging, error handling and minimal Langfuse trace linking.

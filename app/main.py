@@ -14,6 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.api.approvals import approval_router
 from app.api.assessments import assessment_router
 from app.api.auth import auth_router
 from app.api.dependencies import auth_dependencies
@@ -23,6 +24,7 @@ from app.auth.tokens import AuthenticationError, TokenVerifier
 from app.config import Settings, get_settings
 from app.db.session import make_engine
 from app.schemas.common import ErrorResponse
+from app.services.approvals import ApprovalConflict, ApprovalNotFound
 from app.services.assessments import AssessmentFormatError, AssessmentNotFound, ProposalNotFound
 from app.services.tickets import TicketNotFound
 
@@ -112,6 +114,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router(identity_dependency, session_dependency))
     app.include_router(ticket_router(identity_dependency, session_dependency))
     app.include_router(assessment_router(identity_dependency, session_dependency))
+    app.include_router(approval_router(identity_dependency, session_dependency))
+
+    @app.exception_handler(ApprovalConflict)
+    @app.exception_handler(ApprovalNotFound)
+    async def approval_error(
+        request: Request,
+        exc: ApprovalConflict | ApprovalNotFound,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=404 if isinstance(exc, ApprovalNotFound) else 409,
+            content=ErrorResponse(
+                error_code=exc.code.value
+                if isinstance(exc, ApprovalConflict)
+                else "APPROVAL_NOT_FOUND",
+                retryable=False,
+                message="Approval request could not be completed",
+            ).model_dump(),
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.exception_handler(AssessmentFormatError)
     @app.exception_handler(AssessmentNotFound)

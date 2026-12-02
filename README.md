@@ -13,7 +13,8 @@ and CI. Auth0 verification, explicit database access bindings, tenant/customer-s
 order reads, ticket creation/inspection and a reviewer role guard are implemented.
 Durable local HTTP provider mocks and typed clients are implemented independently.
 Deterministic refund eligibility and replayable assessments with immutable proposals
-are implemented. Approval validation, refund execution and provider integration follow.
+are implemented. Human approval requests, independent reviewer decisions and current
+approval validation are implemented. Refund execution and provider integration follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -83,6 +84,13 @@ API documentation: <http://127.0.0.1:8000/docs>.
   a request UUID. `GET /workflow-runs/{id}` and `GET /proposals/{id}` inspect scoped history.
   See the [eligibility walkthrough](docs/eligibility-walkthrough.md). No approval, fund
   reservation or provider call is performed by these endpoints.
+- `POST /proposals/{id}/approval-requests`: request an exact proposal's review; replay
+  keeps the original request's 24-hour deadline.
+- `GET /approvals`: reviewer queue. `GET /approvals/{id}`: scoped recorded decision.
+- `POST /approvals/{id}/decision`: an independent reviewer approves/rejects the displayed
+  hash. `GET /approvals/{id}/validation`: checks current usability, including expiry,
+  reviewer authority and fresh financial evidence. It grants no lasting execution permit.
+  See the [two-identity approval exercise](docs/approval-walkthrough.md).
 
 Stop PostgreSQL with `docker compose stop postgres`; data is retained in its named volume.
 
