@@ -14,7 +14,9 @@ order reads, ticket creation/inspection and a reviewer role guard are implemente
 Durable local HTTP provider mocks and typed clients are implemented independently.
 Deterministic refund eligibility and replayable assessments with immutable proposals
 are implemented. Human approval requests, independent reviewer decisions and current
-approval validation are implemented. Refund execution and provider integration follow.
+approval validation are implemented. Reserved, idempotent mock-provider refund execution,
+explicit reconciliation and bounded same-key retry are implemented. Verified ticket
+synchronization and the remaining investigation/trace foundation follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -91,6 +93,12 @@ API documentation: <http://127.0.0.1:8000/docs>.
   hash. `GET /approvals/{id}/validation`: checks current usability, including expiry,
   reviewer authority and fresh financial evidence. It grants no lasting execution permit.
   See the [two-identity approval exercise](docs/approval-walkthrough.md).
+- `POST /proposals/{id}/refund-operations`: execute an exact approved proposal;
+  replay inspects the existing operation without another payment write.
+- `GET /refund-operations/{id}`: scoped financial status. POST its `/reconcile` path
+  to look up the original key, or `/retry` to explicitly request lookup-first, same-key
+  redispatch with fresh authorization. Unconfirmed operations return 202 and retain funds.
+  See the [refund recovery exercise](docs/refund-execution-walkthrough.md).
 
 Stop PostgreSQL with `docker compose stop postgres`; data is retained in its named volume.
 

@@ -182,8 +182,5 @@ def test_downgrade_cannot_erase_or_relabel_approved_workflows(committed_approval
     with pytest.raises(DBAPIError), case.engine.begin() as connection:
         command.downgrade(migration_config(connection), "0002_access_bindings")
     with Session(case.engine) as db:
-        assert (
-            db.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0004_refund_dispatch"
-        )
+        assert db.scalar(text("SELECT version_num FROM alembic_version")) == "0004_refund_dispatch"
         assert db.get(WorkflowRun, proposal.run_id).status.value == "approved"

@@ -20,6 +20,8 @@ from app.services.refunds import (
 def _dispatch(db: Session, provider: MockProviderClient, plan: DispatchPlan) -> DispatchPlan:
     if plan.request is None:
         return plan
+    if plan.operation is None or plan.actor is None:
+        raise RuntimeError("Dispatch requires a persisted operation and actor")
     if db.in_transaction():
         raise RuntimeError("Provider dispatch requires a committed reservation")
     receipt, failure = None, None
@@ -59,6 +61,8 @@ def _reconcile(
         plan = recovery_request(db, identity, operation_id, command)
     if plan.request is None:
         return plan, False
+    if plan.operation is None or plan.actor is None or db.in_transaction():
+        raise RuntimeError("Reconciliation requires committed operation context")
     receipt, failure = None, None
     try:
         receipt = provider.lookup_refund(plan.request)
@@ -99,6 +103,8 @@ def retry_refund(
     observed, missing = _reconcile(db, identity, operation_id, provider, command)
     if not missing:
         return observed
+    if observed.operation is None:
+        raise RuntimeError("Retry requires an existing operation")
     with db.begin():
         plan = prepare_refund(
             db,

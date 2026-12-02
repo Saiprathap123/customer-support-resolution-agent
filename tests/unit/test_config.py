@@ -34,6 +34,21 @@ def test_enabled_langfuse_requires_credentials(settings: Settings) -> None:
         )
 
 
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://example.com",
+        "http://example.com:8010",
+        "http://127.0.0.1:8010/path",
+        "http://user:pass@127.0.0.1:8010",
+        "http://127.0.0.1:0",
+    ],
+)
+def test_refund_provider_configuration_is_loopback_only(settings, origin):
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_url=settings.database_url, mock_provider_base_url=origin)
+
+
 def test_environment_can_configure_database(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://user:password@localhost/support")
     monkeypatch.setenv("LANGFUSE_ENABLED", "false")

@@ -97,6 +97,34 @@ def test_expired_approval_cannot_create_reservation(refund_case):
         assert db.get(Order, case.proposal.order_id).reserved_amount_minor == 0
 
 
+def test_deadline_crossing_final_authority_query_cannot_reserve(refund_case, monkeypatch):
+    import app.services.refunds as refunds
+
+    case = refund_case
+    moment, calls = [case.now], []
+    original = refunds.approval_authority
+
+    def delayed_authority(*args, **kwargs):
+        result = original(*args, **kwargs)
+        calls.append(True)
+        if len(calls) == 2:
+            moment[0] = case.approval.expires_at
+        return result
+
+    monkeypatch.setattr("app.services.approvals.utc_now", lambda: moment[0])
+    monkeypatch.setattr(refunds, "approval_authority", delayed_authority)
+    with Session(case.engine) as db, db.begin():
+        plan = prepare_refund(
+            db,
+            case.identity,
+            case.proposal.id,
+            RefundCommand(expected_payload_hash=case.proposal.payload_hash),
+        )
+        assert plan.error == "APPROVAL_EXPIRED"
+    with Session(case.engine) as db:
+        assert db.get(Order, case.proposal.order_id).reserved_amount_minor == 0
+
+
 def test_audit_failure_rolls_back_reservation_and_claimed_execution(refund_case):
     case = refund_case
 

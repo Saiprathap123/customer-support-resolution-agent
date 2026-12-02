@@ -18,6 +18,7 @@ from app.api.approvals import approval_router
 from app.api.assessments import assessment_router
 from app.api.auth import auth_router
 from app.api.dependencies import auth_dependencies
+from app.api.refunds import refund_router
 from app.api.tickets import ticket_router
 from app.auth.access import AccessDenied, OrderNotFound
 from app.auth.tokens import AuthenticationError, TokenVerifier
@@ -26,6 +27,7 @@ from app.db.session import make_engine
 from app.schemas.common import ErrorResponse
 from app.services.approvals import ApprovalConflict, ApprovalNotFound
 from app.services.assessments import AssessmentFormatError, AssessmentNotFound, ProposalNotFound
+from app.services.refunds import RefundConflict, RefundNotFound
 from app.services.tickets import TicketNotFound
 
 logger = logging.getLogger(__name__)
@@ -115,6 +117,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ticket_router(identity_dependency, session_dependency))
     app.include_router(assessment_router(identity_dependency, session_dependency))
     app.include_router(approval_router(identity_dependency, session_dependency))
+    app.include_router(refund_router(settings, identity_dependency, session_dependency))
+
+    @app.exception_handler(RefundConflict)
+    @app.exception_handler(RefundNotFound)
+    async def refund_error(request: Request, exc: RefundConflict | RefundNotFound) -> JSONResponse:
+        return JSONResponse(
+            status_code=404 if isinstance(exc, RefundNotFound) else 409,
+            content=ErrorResponse(
+                error_code=exc.code if isinstance(exc, RefundConflict) else "REFUND_NOT_FOUND",
+                retryable=False,
+                message="Refund command could not be completed",
+            ).model_dump(),
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.exception_handler(ApprovalConflict)
     @app.exception_handler(ApprovalNotFound)

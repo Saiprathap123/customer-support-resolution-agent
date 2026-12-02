@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     database_url: SecretStr
     database_connect_timeout_seconds: int = Field(default=3, ge=1, le=30)
+    mock_provider_base_url: str = "http://127.0.0.1:8010"
+    mock_provider_timeout_seconds: float = Field(default=1, gt=0, le=30, allow_inf_nan=False)
     auth0_domain: str | None = None
     auth0_audience: str | None = None
     auth0_client_id: str | None = None
@@ -55,6 +57,23 @@ class Settings(BaseSettings):
         if self.auth0_client_id and not self.auth0_domain:
             raise ValueError("AUTH0_CLIENT_ID requires Auth0 API configuration")
         return self
+
+    @field_validator("mock_provider_base_url")
+    @classmethod
+    def mock_origin(cls, value: str) -> str:
+        origin = urlsplit(value)
+        if (
+            origin.scheme != "http"
+            or origin.hostname not in ("127.0.0.1", "localhost", "::1")
+            or origin.username
+            or origin.password
+            or origin.path not in ("", "/")
+            or origin.query
+            or origin.fragment
+            or origin.port == 0
+        ):
+            raise ValueError("Mock provider URL must be a loopback HTTP origin")
+        return value
 
     @model_validator(mode="after")
     def langfuse_credentials(self) -> Self:

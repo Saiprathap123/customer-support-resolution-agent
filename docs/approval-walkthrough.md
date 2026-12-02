@@ -1,8 +1,8 @@
 # Human approval without moving money
 
 An assessment says whether recorded facts support a bounded refund proposal. An approval
-records an independent reviewer's decision about that exact proposal. The later execution
-service will still check current authorization and evidence before reserving money.
+records an independent reviewer's decision about that exact proposal. The execution
+service checks current authorization and evidence before reserving money.
 
 ## Prepare locally
 
@@ -100,5 +100,5 @@ deadlines are enforced whenever commands or validation inspect them.
 
 Automated PostgreSQL tests cover exact expiry, waiting past expiry, conflicting concurrent
 reviewers, concurrent invalidation, access boundaries, hash mismatch, replay, revocation,
-stale evidence and audit rollback. The next slice adds reservation, stable-key provider
-execution and uncertain-outcome reconciliation without holding a transaction over HTTP.
+stale evidence and audit rollback. Continue with the [refund execution exercise](refund-execution-walkthrough.md)
+for reservation, stable-key execution and reconciliation without a transaction over HTTP.

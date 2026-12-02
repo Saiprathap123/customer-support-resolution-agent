@@ -48,9 +48,10 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
 - [x] Replayable assessment runs and immutable bounded proposals with scoped inspection.
 - [x] Explicit approval requests, independent reviewer decisions and fresh approval validation.
       Deadline is 24 hours from request; proposal initiator/requester cannot self-review.
-- [ ] Provider-backed investigation, execution, workflow progression and manual
-      reconciliation APIs; minimum safe approval and execution path included here.
-- [ ] Durable refund reservation/idempotency and separate audit events.
+- [x] Approved refund execution, durable reservation/idempotency, outcome accounting
+      and separate audit evidence with explicit reconciliation/same-key retry APIs.
+- [ ] Provider-backed investigation, verified ticket synchronization and remaining
+      workflow progression; financial completion survives independent ticket-sync failure.
 - [ ] Logging, error handling and minimal Langfuse trace linking.
 - [ ] Unit and PostgreSQL integration tests, including duplicate/concurrent execution
       and provider failures; migration checks in CI.

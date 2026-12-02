@@ -203,6 +203,11 @@ def prepare_refund(
             db, context, _time(now), allow_processing=operation is not None
         )
         code = authority.reason_code if not authority.valid else None
+    moment = _time(now)
+    if code is None and moment >= context.approval.expires_at:
+        code = ApprovalCode.EXPIRED
+    if code is None and moment < context.approval.decided_at:
+        code = ApprovalCode.FORMAT
     if code is not None:
         if operation is None and code in (ApprovalCode.EXPIRED, ApprovalCode.STALE):
             refuse_approval(db, context, access.binding_id, code, _time(now))
@@ -219,7 +224,7 @@ def prepare_refund(
             + uuid5(KEY_NAMESPACE, f"{access.tenant_id}:{proposal_id}").hex,
             status=RefundStatus.SUBMITTED,
             dispatch_attempts=1,
-            created_at=_time(now),
+            created_at=moment,
         )
         # Validate transport payload BEFORE reserving/committing, including payment reference.
         request = _request(operation, context)

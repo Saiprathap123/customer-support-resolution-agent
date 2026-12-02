@@ -15,7 +15,10 @@
 - [x] Approval API, immutable decision replay, stale/expired conflict persistence and walkthrough.
 - [x] Approval full regression/build, independent review and branch CI (323 tests;
       verified commit 093886e, run 46892966099). No approval-only PR opened.
-- [ ] Next commit group: transactionally safe refund reservation, execution and reconciliation.
+- [x] Safe reservation/settlement, stable keys, bounded dispatch history and crash recovery.
+- [x] Scoped execution/inspection/reconciliation/retry APIs and manual walkthrough.
+- [ ] Refund full regression/build, independent review and branch CI.
+- [ ] Next commit group: verified ticket synchronization, independent retry and case completion.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 
 ## Completed ticket API feature tasks
