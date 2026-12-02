@@ -52,7 +52,7 @@ class AssessmentResult:
     view: AssessmentView
 
 
-def _proposal_view(row: ActionProposal) -> ProposalView:
+def validated_proposal(row: ActionProposal) -> ProposalPayload:
     try:
         payload = ProposalPayload.model_validate(row.payload)
         evidence = payload.evidence
@@ -73,21 +73,26 @@ def _proposal_view(row: ActionProposal) -> ProposalView:
             or check.policy_document_id != row.policy_document_id
         ):
             raise AssessmentFormatError()
-        return ProposalView(
-            id=row.id,
-            run_id=row.run_id,
-            order_id=row.order_id,
-            amount_minor=row.amount_minor,
-            currency=row.currency,
-            policy_document_id=row.policy_document_id,
-            policy_version=payload.policy_version,
-            payload_hash=row.payload_hash,
-            evidence_hash=payload.evidence_hash,
-            status=row.status,
-            created_at=row.created_at,
-        )
+        return payload
     except (ValidationError, TypeError, ValueError, KeyError):
         raise AssessmentFormatError() from None
+
+
+def proposal_view(row: ActionProposal) -> ProposalView:
+    payload = validated_proposal(row)
+    return ProposalView(
+        id=row.id,
+        run_id=row.run_id,
+        order_id=row.order_id,
+        amount_minor=row.amount_minor,
+        currency=row.currency,
+        policy_document_id=row.policy_document_id,
+        policy_version=payload.policy_version,
+        payload_hash=row.payload_hash,
+        evidence_hash=payload.evidence_hash,
+        status=row.status,
+        created_at=row.created_at,
+    )
 
 
 def _view(db: Session, run: WorkflowRun) -> AssessmentView:
@@ -105,7 +110,7 @@ def _view(db: Session, run: WorkflowRun) -> AssessmentView:
             status=run.status,
             assessed_at=run.started_at,
             result=output.eligibility,
-            proposal=_proposal_view(proposal) if proposal else None,
+            proposal=proposal_view(proposal) if proposal else None,
         )
     except (ValidationError, TypeError, ValueError):
         raise AssessmentFormatError() from None
@@ -274,4 +279,4 @@ def get_proposal(db: Session, identity: Identity, proposal_id: UUID) -> Proposal
     )
     if row is None:
         raise ProposalNotFound()
-    return _proposal_view(row)
+    return proposal_view(row)
