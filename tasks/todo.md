@@ -13,7 +13,8 @@
       verified commit 53b96a0, run 46842232204). No slice-only PR opened.
 - [x] Reviewer request/decision/validation services, fixed request expiry and separate identities.
 - [x] Approval API, immutable decision replay, stale/expired conflict persistence and walkthrough.
-- [ ] Approval full regression/build, independent review and branch CI.
+- [x] Approval full regression/build, independent review and branch CI (323 tests;
+      verified commit 093886e, run 46892966099). No approval-only PR opened.
 - [ ] Next commit group: transactionally safe refund reservation, execution and reconciliation.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 
