@@ -99,8 +99,9 @@ Exit: a concrete pilot plan based on measured prototype behavior and merchant re
 ## Git and CI/CD
 
 - Commit the planning baseline separately from untested application code.
-- For each feature: acceptance criteria, focused branch, implementation/tests, reviewable
-  commit, PR after remote setup, passing CI, review, merge.
+- Use small tested commits on a feature branch. Push for CI and remote backup; open a
+  batched PR at meaningful workflow checkpoints, rather than for every small update.
+  Review and passing CI remain required before merge. Confirmed by the user, 2026-12-02.
 - Keep `main` usable at the maturity claimed by its README; planning-only is a valid
   initial state, but not a working application.
 - Do not publish a remote repository or choose its visibility without agreement.
