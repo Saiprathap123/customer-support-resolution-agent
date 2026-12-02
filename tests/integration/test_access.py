@@ -1,7 +1,7 @@
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.auth.access import (
@@ -13,6 +13,7 @@ from app.auth.access import (
 )
 from app.auth.tokens import Identity
 from app.db.models import AccessBinding, AccessRole
+from tests.integration.helpers import migration_config
 
 pytestmark = pytest.mark.postgres
 ISSUER = "https://test.us.auth0.com/"
@@ -108,3 +109,25 @@ def test_role_and_customer_binding_must_agree(db, case, role, customer):
             )
         )
         db.flush()
+
+
+def test_downgrade_refuses_to_discard_runless_audit_evidence(schema_factory):
+    from alembic import command
+
+    with schema_factory() as engine, engine.begin() as connection:
+        config = migration_config(connection)
+        command.upgrade(config, "head")
+        connection.execute(
+            text(
+                "INSERT INTO audit_events (id, tenant_id, actor, event_type) "
+                "VALUES (:id, :tenant_id, 'operator_cli', 'access_granted')"
+            ),
+            {"id": uuid4(), "tenant_id": uuid4()},
+        )
+        with pytest.raises(IntegrityError), connection.begin_nested():
+            command.downgrade(config, "0001_business_schema")
+        assert connection.scalar(text("SELECT count(*) FROM audit_events")) == 1
+        assert (
+            connection.scalar(text("SELECT version_num FROM alembic_version"))
+            == "0002_access_bindings"
+        )

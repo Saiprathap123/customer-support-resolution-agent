@@ -2,6 +2,8 @@ import pytest
 
 from app.config import Settings
 
+pytest_plugins = ["tests.auth_fixtures"]
+
 
 @pytest.fixture
 def settings(monkeypatch: pytest.MonkeyPatch) -> Settings:
