@@ -6,6 +6,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import text
@@ -14,11 +15,13 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.auth import auth_router
 from app.api.dependencies import auth_dependencies
+from app.api.tickets import ticket_router
 from app.auth.access import AccessDenied, OrderNotFound
 from app.auth.tokens import AuthenticationError, TokenVerifier
 from app.config import Settings, get_settings
 from app.db.session import make_engine
 from app.schemas.common import ErrorResponse
+from app.services.tickets import TicketNotFound
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +107,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestLoggingMiddleware)
     identity_dependency, session_dependency = auth_dependencies(settings)
     app.include_router(auth_router(identity_dependency, session_dependency))
+    app.include_router(ticket_router(identity_dependency, session_dependency))
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
+        error = ErrorResponse(
+            error_code="INVALID_REQUEST",
+            retryable=False,
+            message="Request parameters or body are invalid",
+        )
+        return JSONResponse(
+            status_code=422, content=error.model_dump(), headers={"Cache-Control": "no-store"}
+        )
+
+    @app.exception_handler(TicketNotFound)
+    async def ticket_not_found(request: Request, exc: TicketNotFound) -> JSONResponse:
+        error = ErrorResponse(
+            error_code="TICKET_NOT_FOUND", retryable=False, message="Ticket not found"
+        )
+        return JSONResponse(
+            status_code=404, content=error.model_dump(), headers={"Cache-Control": "no-store"}
+        )
 
     @app.exception_handler(AuthenticationError)
     async def authentication_error(request: Request, exc: AuthenticationError) -> JSONResponse:
@@ -136,7 +160,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         logger.warning("database_request_failed")
         error = ErrorResponse(
             error_code="DATABASE_UNAVAILABLE",
-            retryable=True,
+            retryable=request.method in ("GET", "HEAD"),
             message="Database operation is unavailable",
         )
         return JSONResponse(

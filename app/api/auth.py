@@ -51,7 +51,7 @@ def auth_router(
         "/orders/{order_id}",
         response_model=OrderSummary,
         tags=["Orders"],
-        responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 503)},
+        responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 422, 503)},
     )
     def order(
         order_id: UUID,
