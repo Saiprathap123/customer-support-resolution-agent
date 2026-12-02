@@ -100,7 +100,7 @@ def _records(db: Session, access: AccessContext, approval_id: UUID):
     return row
 
 
-def _lock(db: Session, access: AccessContext, proposal_id: UUID) -> LockedProposal:
+def lock_proposal(db: Session, access: AccessContext, proposal_id: UUID) -> LockedProposal:
     proposal = db.scalar(
         select(ActionProposal)
         .where(
@@ -149,7 +149,7 @@ def _lock(db: Session, access: AccessContext, proposal_id: UUID) -> LockedPropos
     return LockedProposal(proposal, run, ticket, order, approval)
 
 
-def _lock_actor(db: Session, access: AccessContext) -> None:
+def lock_actor(db: Session, access: AccessContext) -> None:
     current = db.scalar(
         select(AccessBinding.id)
         .where(
@@ -214,6 +214,8 @@ def _fresh(db: Session, context: LockedProposal, now: datetime) -> bool:
 
 
 def _state(approval: Approval, proposal: ActionProposal, now: datetime) -> ApprovalState:
+    if proposal.status == ProposalStatus.PROCESSING:
+        return ApprovalState.PROCESSING
     if proposal.status == ProposalStatus.EXECUTED:
         return ApprovalState.EXECUTED
     if proposal.status == ProposalStatus.INVALIDATED:
@@ -270,7 +272,7 @@ def _audit(
     )
 
 
-def _unusable(
+def refuse_approval(
     db: Session, context: LockedProposal, actor: UUID, code: ApprovalCode, now: datetime
 ) -> ApprovalOutcome:
     if context.proposal.status in (ProposalStatus.PENDING, ProposalStatus.APPROVED):
@@ -308,30 +310,32 @@ def request_approval(
     access = resolve_access(db, identity)
     if access.role not in (AccessRole.CUSTOMER, AccessRole.SUPPORT):
         raise AccessDenied()
-    context = _lock(db, access, proposal_id)
-    _lock_actor(db, access)
+    context = lock_proposal(db, access, proposal_id)
+    lock_actor(db, access)
     validated_proposal(context.proposal)
     if request.expected_payload_hash != context.proposal.payload_hash:
         raise ApprovalConflict(ApprovalCode.HASH_MISMATCH)
     moment = _time(now)
     if context.approval is not None:
+        if context.proposal.status in (ProposalStatus.PROCESSING, ProposalStatus.EXECUTED):
+            return ApprovalOutcome(_view(context.approval, context.proposal, context.run, moment))
         if context.approval.decision == ApprovalDecision.REJECTED:
             return ApprovalOutcome(_view(context.approval, context.proposal, context.run, moment))
         if moment >= context.approval.expires_at:
-            return _unusable(db, context, access.binding_id, ApprovalCode.EXPIRED, moment)
+            return refuse_approval(db, context, access.binding_id, ApprovalCode.EXPIRED, moment)
         if context.proposal.status not in (ProposalStatus.PENDING, ProposalStatus.APPROVED):
             raise ApprovalConflict(ApprovalCode.NOT_PENDING)
         if not _fresh(db, context, moment):
-            return _unusable(db, context, access.binding_id, ApprovalCode.STALE, _time(now))
+            return refuse_approval(db, context, access.binding_id, ApprovalCode.STALE, _time(now))
         moment = _time(now)
         if moment >= context.approval.expires_at:
-            return _unusable(db, context, access.binding_id, ApprovalCode.EXPIRED, moment)
+            return refuse_approval(db, context, access.binding_id, ApprovalCode.EXPIRED, moment)
         return ApprovalOutcome(_view(context.approval, context.proposal, context.run, moment))
     if context.proposal.status != ProposalStatus.PENDING:
         raise ApprovalConflict(ApprovalCode.NOT_PENDING)
     _actor_ids(db, context, None)
     if not _fresh(db, context, moment):
-        return _unusable(db, context, access.binding_id, ApprovalCode.STALE, _time(now))
+        return refuse_approval(db, context, access.binding_id, ApprovalCode.STALE, _time(now))
     moment = _time(now)
     approval = Approval(
         tenant_id=access.tenant_id,
@@ -357,8 +361,8 @@ def decide_approval(
 ) -> ApprovalOutcome:
     access = require_reviewer(db, identity)
     approval, _, _ = _records(db, access, approval_id)
-    context = _lock(db, access, approval.proposal_id)
-    _lock_actor(db, access)
+    context = lock_proposal(db, access, approval.proposal_id)
+    lock_actor(db, access)
     approval = context.approval
     if approval is None or approval.id != approval_id:
         raise ApprovalNotFound()
@@ -376,14 +380,14 @@ def decide_approval(
             raise ApprovalConflict(ApprovalCode.RECORDED)
         return ApprovalOutcome(_view(approval, context.proposal, context.run, moment))
     if moment >= approval.expires_at:
-        return _unusable(db, context, access.binding_id, ApprovalCode.EXPIRED, moment)
+        return refuse_approval(db, context, access.binding_id, ApprovalCode.EXPIRED, moment)
     if context.proposal.status not in (ProposalStatus.PENDING, ProposalStatus.APPROVED):
         raise ApprovalConflict(ApprovalCode.NOT_PENDING)
     if not _fresh(db, context, moment):
-        return _unusable(db, context, access.binding_id, ApprovalCode.STALE, _time(now))
+        return refuse_approval(db, context, access.binding_id, ApprovalCode.STALE, _time(now))
     moment = _time(now)
     if moment >= approval.expires_at:
-        return _unusable(db, context, access.binding_id, ApprovalCode.EXPIRED, moment)
+        return refuse_approval(db, context, access.binding_id, ApprovalCode.EXPIRED, moment)
     if approval.decision != ApprovalDecision.PENDING:
         if approval.decision.value != request.decision or approval.reviewer_id != str(
             access.binding_id
@@ -458,12 +462,36 @@ def check_approval(
 ) -> ApprovalCheck:
     access = resolve_access(db, identity)
     recorded, _, _ = _records(db, access, approval_id)
-    context = _lock(db, access, recorded.proposal_id)
-    _lock_actor(db, access)
+    context = lock_proposal(db, access, recorded.proposal_id)
+    lock_actor(db, access)
     approval, proposal = context.approval, context.proposal
     if approval is None or approval.id != approval_id:
         raise ApprovalNotFound()
     moment = _time(now)
+    check = approval_authority(db, context, moment)
+    if not check.valid:
+        return check
+    if not _fresh(db, context, moment):
+        return ApprovalCheck(valid=False, reason_code=ApprovalCode.STALE)
+    moment = _time(now)
+    if moment >= approval.expires_at:
+        return ApprovalCheck(valid=False, reason_code=ApprovalCode.EXPIRED)
+    if moment < approval.decided_at:
+        return ApprovalCheck(valid=False, reason_code=ApprovalCode.FORMAT)
+    return ApprovalCheck(valid=True, reason_code=ApprovalCode.VALID)
+
+
+def approval_authority(
+    db: Session,
+    context: LockedProposal,
+    moment: datetime,
+    *,
+    allow_processing: bool = False,
+) -> ApprovalCheck:
+    """Validate current human authority under the caller's locks; financial facts checked separately."""
+    approval, proposal = context.approval, context.proposal
+    if approval is None:
+        return ApprovalCheck(valid=False, reason_code=ApprovalCode.PENDING)
     state = _state(approval, proposal, moment)
     reason = {
         ApprovalState.EXECUTED: ApprovalCode.EXECUTED,
@@ -471,11 +499,19 @@ def check_approval(
         ApprovalState.REJECTED: ApprovalCode.REJECTED,
         ApprovalState.EXPIRED: ApprovalCode.EXPIRED,
         ApprovalState.PENDING: ApprovalCode.PENDING,
+        ApprovalState.PROCESSING: ApprovalCode.IN_USE,
     }.get(state)
-    if reason is not None:
+    if reason is not None and not (allow_processing and state == ApprovalState.PROCESSING):
         return ApprovalCheck(valid=False, reason_code=reason)
+    allowed = (
+        (ProposalStatus.APPROVED, ProposalStatus.PROCESSING)
+        if allow_processing
+        else (ProposalStatus.APPROVED,)
+    )
+    if moment >= approval.expires_at:
+        return ApprovalCheck(valid=False, reason_code=ApprovalCode.EXPIRED)
     if (
-        proposal.status != ProposalStatus.APPROVED
+        proposal.status not in allowed
         or approval.decision != ApprovalDecision.APPROVED
         or approval.payload_hash != proposal.payload_hash
         or approval.decided_at is None
@@ -501,12 +537,5 @@ def check_approval(
     if active is None:
         return ApprovalCheck(valid=False, reason_code=ApprovalCode.REVOKED)
     if reviewer in _actor_ids(db, context, approval):
-        return ApprovalCheck(valid=False, reason_code=ApprovalCode.FORMAT)
-    if not _fresh(db, context, moment):
-        return ApprovalCheck(valid=False, reason_code=ApprovalCode.STALE)
-    moment = _time(now)
-    if moment >= approval.expires_at:
-        return ApprovalCheck(valid=False, reason_code=ApprovalCode.EXPIRED)
-    if moment < approval.decided_at:
         return ApprovalCheck(valid=False, reason_code=ApprovalCode.FORMAT)
     return ApprovalCheck(valid=True, reason_code=ApprovalCode.VALID)

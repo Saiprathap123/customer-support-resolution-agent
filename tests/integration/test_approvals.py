@@ -337,3 +337,28 @@ def test_request_replay_expiring_during_evidence_read_records_expiry(
     result = request_approval(db, ac.case.identity, ac.proposal.id, ac.request)
     assert result.error == ApprovalCode.EXPIRED
     assert db.get(ActionProposal, ac.proposal.id).status.value == "expired"
+
+
+def test_inflight_execution_cannot_be_invalidated_by_approval_replay(db, approval_case):
+    ac = approval_case
+    pending = requested(db, ac).approval
+    decide_approval(
+        db,
+        ac.reviewer_identity,
+        pending.id,
+        ReviewerDecision(
+            expected_payload_hash=ac.proposal.payload_hash,
+            decision="approved",
+        ),
+        now=ac.case.now,
+    )
+    db.get(ActionProposal, ac.proposal.id).status = "processing"
+    db.get(Order, ac.case.order_id).reserved_amount_minor = ac.proposal.amount_minor
+    db.flush()
+    replay = requested(db, ac)
+    assert replay.error is None and replay.approval.state == "processing"
+    assert (
+        check_approval(db, ac.case.identity, pending.id, now=ac.case.now).reason_code
+        == "APPROVAL_IN_USE"
+    )
+    assert db.get(ActionProposal, ac.proposal.id).status.value == "processing"

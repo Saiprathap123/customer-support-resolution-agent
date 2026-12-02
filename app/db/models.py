@@ -128,6 +128,7 @@ class RunStatus(StrEnum):
 class ProposalStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
+    PROCESSING = "processing"
     REJECTED = "rejected"
     EXPIRED = "expired"
     INVALIDATED = "invalidated"
@@ -488,6 +489,7 @@ class RefundOperation(TenantRecord, Base):
         CheckConstraint("amount_minor > 0", name="positive_amount"),
         CheckConstraint("currency = 'INR'", name="supported_currency"),
         CheckConstraint("length(idempotency_key) > 0", name="nonempty_idempotency_key"),
+        CheckConstraint("dispatch_attempts BETWEEN 0 AND 3", name="dispatch_limit"),
         CheckConstraint(
             "status != 'succeeded' OR provider_reference IS NOT NULL",
             name="success_evidence",
@@ -506,6 +508,7 @@ class RefundOperation(TenantRecord, Base):
         server_default="submitted",
     )
     error_code: Mapped[str | None] = mapped_column(String(60))
+    dispatch_attempts: Mapped[int] = mapped_column(Integer, server_default="0")
 
 
 class AuditEvent(TenantRecord, Base):

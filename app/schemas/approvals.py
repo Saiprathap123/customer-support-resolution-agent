@@ -27,6 +27,7 @@ class ApprovalQuery(Evidence):
 class ApprovalState(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
+    PROCESSING = "processing"
     REJECTED = "rejected"
     EXPIRED = "expired"
     INVALIDATED = "invalidated"
@@ -35,6 +36,7 @@ class ApprovalState(StrEnum):
 
 class ApprovalCode(StrEnum):
     VALID = "APPROVAL_VALID"
+    IN_USE = "APPROVAL_IN_USE"
     PENDING = "APPROVAL_PENDING"
     REJECTED = "APPROVAL_REJECTED"
     EXPIRED = "APPROVAL_EXPIRED"

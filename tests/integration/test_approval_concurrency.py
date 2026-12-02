@@ -184,6 +184,6 @@ def test_downgrade_cannot_erase_or_relabel_approved_workflows(committed_approval
     with Session(case.engine) as db:
         assert (
             db.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0003_approved_workflow_state"
+            == "0004_refund_dispatch"
         )
         assert db.get(WorkflowRun, proposal.run_id).status.value == "approved"
