@@ -63,6 +63,7 @@ def load_refund_facts(db: Session, ticket: Ticket, order: Order) -> RefundFacts:
                 ),
             )
             .order_by(PolicyDocument.id)
+            .limit(2)  # Two candidates already prove ambiguity; never choose one arbitrarily.
             .execution_options(populate_existing=True)
         ).all()
         for policy in rows:

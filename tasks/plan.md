@@ -1,5 +1,11 @@
 # Current plan: provider contracts, then deterministic eligibility/proposals
 
+Current commit group: implement ADR 0011 with exact synthetic-policy boundaries, pure
+typed eligibility, fresh scoped evidence, replayable run/proposal persistence, signed
+HTTP tests, walkthrough and branch CI. Reviewer decisions/expiry, reservation/execution
+and recovery follow. No PR is opened for this slice. Checkpoint review will batch it
+with the provider foundation once the workflow is ready for meaningful review.
+
 2026-12-02: ticket PR #7 merged. User requests small tested commits, batched PRs and CI
 on feature-branch pushes. Continue on feat/deterministic-resolution without opening a
 provider-only PR. Follow ADR 0010 for independently durable synthetic provider HTTP

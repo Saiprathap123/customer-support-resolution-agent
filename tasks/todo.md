@@ -6,7 +6,11 @@
 - [x] Explicit provider bootstrap, packaging and walkthrough.
 - [x] Full provider regression/build checks, independent review and branch CI (234 tests;
       verified commit 21e8c3d, run 46833918154). No provider-only PR opened.
-- [ ] Next commit group: deterministic refund eligibility/proposals.
+- [x] Pure deterministic policy, amount calculation and boundary reason codes.
+- [x] Fresh scoped facts, replayable runs/proposals and atomic audit evidence.
+- [x] Signed-token HTTP preview/assessment/history and manual walkthrough.
+- [ ] Eligibility regression/build checks, independent review and branch CI.
+- [ ] Next commit group: reviewer decisions and approval validation.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 
 ## Completed ticket API feature tasks

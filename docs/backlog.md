@@ -44,8 +44,9 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
 - [x] Durable local mock payment, shipping and ticketing contracts/fault scenarios.
       Wiring business operations to these adapters follows in the execution workflow.
 - [x] Ticket creation and scoped list/detail APIs with atomic audit evidence.
-- [ ] Deterministic eligibility, amount calculation and reason codes.
-- [ ] Investigation, proposal, decision, execution, workflow inspection and manual
+- [x] Deterministic eligibility, full-order amount calculation and reason codes.
+- [x] Replayable assessment runs and immutable bounded proposals with scoped inspection.
+- [ ] Provider-backed investigation, reviewer decision, execution, workflow progression and manual
       reconciliation APIs; minimum safe approval and execution path included here.
 - [ ] Durable refund reservation/idempotency and separate audit events.
 - [ ] Logging, error handling and minimal Langfuse trace linking.

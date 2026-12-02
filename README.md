@@ -12,7 +12,8 @@ Alembic migrations, Faker-based synthetic seed data, local Compose, locked depen
 and CI. Auth0 verification, explicit database access bindings, tenant/customer-scoped
 order reads, ticket creation/inspection and a reviewer role guard are implemented.
 Durable local HTTP provider mocks and typed clients are implemented independently.
-Financial eligibility, approval validation, refund execution and provider integration follow.
+Deterministic refund eligibility and replayable assessments with immutable proposals
+are implemented. Approval validation, refund execution and provider integration follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -77,6 +78,11 @@ API documentation: <http://127.0.0.1:8000/docs>.
 - `GET /tickets` and `GET /tickets/{ticket_id}`: scoped, bounded list and inspection.
   See the [ticket walkthrough](docs/ticket-api-walkthrough.md) for the hands-on exercise,
   role matrix, filters, validation and non-idempotent POST retry limits.
+- `GET /tickets/{ticket_id}/eligibility`: current deterministic eligibility, read-only.
+- `POST /tickets/{ticket_id}/assessments`: replayable workflow/proposal creation with
+  a request UUID. `GET /workflow-runs/{id}` and `GET /proposals/{id}` inspect scoped history.
+  See the [eligibility walkthrough](docs/eligibility-walkthrough.md). No approval, fund
+  reservation or provider call is performed by these endpoints.
 
 Stop PostgreSQL with `docker compose stop postgres`; data is retained in its named volume.
 

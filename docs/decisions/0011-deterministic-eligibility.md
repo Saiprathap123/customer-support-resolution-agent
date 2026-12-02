@@ -26,6 +26,10 @@ inspection/late return means ineligible, and inconsistent data means escalation.
 claims require human review; order-status tickets do not become refund proposals.
 No new damage-evidence storage or exception policy is invented.
 
+A Return row represents a whole-order return in this prototype; partial quantities cannot
+be represented or submitted. The policy lookup loads at most two active candidates:
+two already establish ambiguity and prohibit a proposal.
+
 ## API and persistence
 
 - GET /tickets/{id}/eligibility: read-only, current DB evidence, all permitted readers.
