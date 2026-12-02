@@ -8,10 +8,9 @@ execute safely, and verify the outcome.
 
 Engineering foundation plus database schema: typed configuration, a minimal FastAPI
 application, PostgreSQL connection/readiness, 15 tenant-scoped application tables,
-Alembic migrations, local Compose, locked dependencies and CI. Auth0 access-token
-validation and a verified-identity endpoint are implemented. Synthetic seed data is
-in a separate feature PR; resource authorization, ticket endpoints and refund execution
-are the next features.
+Alembic migrations, Faker-based synthetic seed data, local Compose, locked dependencies
+and CI. Auth0 access-token validation and a verified-identity endpoint are implemented.
+Resource authorization, ticket endpoints and refund execution are the next features.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -86,8 +85,8 @@ secret is needed. Token tests require no hosted Auth0 account or network access.
 ## Checks and tests
 
 ```powershell
-uv run --locked ruff format --check app tests migrations pyproject.toml
-uv run --locked ruff check app tests migrations pyproject.toml
+uv run --locked ruff format --check app scripts tests migrations pyproject.toml
+uv run --locked ruff check app scripts tests migrations pyproject.toml
 uv run --locked pytest tests/unit -q
 # Once only: create the separate test database, not the application database.
 docker compose exec -T postgres createdb -U support support_test
@@ -119,7 +118,25 @@ See the [database walkthrough](docs/database-walkthrough.md) for tables, constra
 test isolation and command explanations. Migration files ship in the repository and
 source distribution; run them from the repository/source root. Downgrading to `base`
 removes application tables and their data; round-trip tests use isolated schemas only.
-Seed data is the next feature; no seed command exists yet.
+
+Preview the fictional dataset without connecting to a database, then explicitly apply:
+
+```powershell
+uv run --locked python -m scripts.seed_data --preview
+uv run --locked python -m scripts.seed_data --apply
+```
+
+The default without flags is preview. The initial fixture contains 63 records: three
+customers, six fictional products, eight orders/items/payments/deliveries/tickets,
+six returns and three policy documents with five sections. Reruns preserve existing
+rows and report inserted/skipped counts; no reset/delete operation is provided.
+Dates are anchored at 2026-12-01 12:00 UTC and do not move forward on reruns. Faker uses
+a local fixed seed and the locked dependency version. No scraping or model calls occur.
+See the [seed walkthrough](docs/seed-data-walkthrough.md) for scenarios and limitations.
+
+Auth0 was selected for the upcoming authentication feature; account configuration,
+token validation and roles are not implemented yet. Frontend framework selection remains
+deferred; FastAPI continues to own the business API.
 
 ## Planning documents
 
@@ -131,6 +148,8 @@ Seed data is the next feature; no seed command exists yet.
 - [Accepted synthetic refund policy](docs/decisions/0002-synthetic-refund-policy.md)
 - [Foundation choices and walkthrough](docs/decisions/0003-engineering-foundation.md)
 - [Database schema decisions](docs/decisions/0004-business-schema.md)
+- [Synthetic data decisions](docs/decisions/0005-synthetic-seed-data.md)
+- [Auth0 selection](docs/decisions/0006-auth0-selection.md)
 
 The original plan is preserved. The blueprint records subsequent scope decisions and
 explicit Stage 1 instructions. Architecture items marked proposed remain open for

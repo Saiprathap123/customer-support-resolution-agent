@@ -38,7 +38,7 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
 
 - [x] PostgreSQL schema/migrations for all required tables; supporting seed records follow.
 - [ ] Tenant-scoped identity, ownership and reviewer authorization checks.
-- [ ] Synthetic electronics catalog, customers, orders, payments, deliveries, returns,
+- [x] Synthetic electronics catalog, customers, orders, payments, deliveries, returns,
       tickets and versioned policies.
 - [ ] Configurable mock payment, shipping and ticketing contracts.
 - [ ] Deterministic eligibility, amount calculation and reason codes.
