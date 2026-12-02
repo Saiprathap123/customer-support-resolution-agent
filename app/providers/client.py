@@ -10,6 +10,7 @@ import httpx
 from pydantic import BaseModel
 
 from app.providers.contracts import (
+    ERROR_HTTP_STATUSES,
     ErrorCode,
     ProviderError,
     ProviderFailure,
@@ -79,13 +80,17 @@ class MockProviderClient:
             )
         except httpx.TimeoutException:
             raise ProviderError(ErrorCode.TIMEOUT, outcome_unknown=write) from None
+        except httpx.DecodingError:
+            raise ProviderError(ErrorCode.INVALID_RESPONSE, outcome_unknown=write) from None
         except httpx.TransportError:
             raise ProviderError(ErrorCode.UNAVAILABLE, outcome_unknown=write) from None
         if response.status_code >= 400:
             try:
                 failure = ProviderFailure.model_validate(response.json())
-            except (ValueError, TypeError):
+            except (ValueError, TypeError, RecursionError):
                 raise ProviderError(ErrorCode.INVALID_RESPONSE, outcome_unknown=write) from None
+            if ERROR_HTTP_STATUSES.get(failure.code) != response.status_code:
+                raise ProviderError(ErrorCode.INVALID_RESPONSE, outcome_unknown=write)
             if (
                 allow_missing
                 and response.status_code == 404
@@ -94,6 +99,7 @@ class MockProviderClient:
             ):
                 return None
             definite_rejections = {
+                ErrorCode.INVALID_REQUEST,
                 ErrorCode.NOT_FOUND,
                 ErrorCode.IDEMPOTENCY_CONFLICT,
                 ErrorCode.PAYMENT_MISMATCH,
@@ -109,7 +115,7 @@ class MockProviderClient:
             raise ProviderError(ErrorCode.INVALID_RESPONSE, outcome_unknown=write)
         try:
             return response_type.model_validate(response.json())
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, RecursionError):
             raise ProviderError(ErrorCode.INVALID_RESPONSE, outcome_unknown=write) from None
 
     @staticmethod

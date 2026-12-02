@@ -1,7 +1,7 @@
 import json
 
 from app.db.demo_data import DEMO_TENANT_ID, build_demo_records, demo_id
-from app.db.models import Ticket
+from app.db.models import Ticket, TicketStatus
 from app.providers.contracts import RefundRequest
 from mock_services.config import MockSettings
 from mock_services.seed_data import main, seed_provider
@@ -35,3 +35,26 @@ def test_preview_does_not_create_state(tmp_path, monkeypatch, capsys):
     assert main([]) == 0
     assert json.loads(capsys.readouterr().out)["mode"] == "preview"
     assert not path.exists()
+
+
+def test_interleaved_update_is_not_overwritten_by_bootstrap(tmp_path, monkeypatch):
+    store = ProviderStore(tmp_path / "state.sqlite3")
+    target = demo_id("tickets", "eligible_refund")
+    original_update = store.update_ticket
+
+    def update(request, **kwargs):
+        if request.ticket_id == target:
+            original_update(
+                request.model_copy(
+                    update={
+                        "idempotency_key": "new-real-update",
+                        "status": TicketStatus.RESOLVED,
+                        "message": "Newer result",
+                    }
+                )
+            )
+        return original_update(request, **kwargs)
+
+    monkeypatch.setattr(store, "update_ticket", update)
+    seed_provider(store)
+    assert store.get_ticket(DEMO_TENANT_ID, target).status == "resolved"

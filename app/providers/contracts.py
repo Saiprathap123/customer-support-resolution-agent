@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from app.db.models import DeliveryStatus, TicketStatus
 
@@ -24,6 +24,13 @@ class RefundRequest(Contract):
     idempotency_key: Reference
     amount_minor: MinorUnits
     currency: Literal["INR"] = "INR"
+
+    @field_validator("idempotency_key")
+    @classmethod
+    def reconcilable_key(cls, value: str) -> str:
+        if value in (".", ".."):
+            raise ValueError("Refund key must not be a dot-only URL path segment")
+        return value
 
 
 class RefundReceipt(RefundRequest):
@@ -61,6 +68,7 @@ class TicketReceipt(TicketUpdate):
 
 
 class ErrorCode(StrEnum):
+    INVALID_REQUEST = "INVALID_REQUEST"
     NOT_FOUND = "NOT_FOUND"
     IDEMPOTENCY_CONFLICT = "IDEMPOTENCY_CONFLICT"
     PAYMENT_MISMATCH = "PAYMENT_MISMATCH"
@@ -70,6 +78,19 @@ class ErrorCode(StrEnum):
     OUTCOME_UNKNOWN = "OUTCOME_UNKNOWN"
     UNAVAILABLE = "UNAVAILABLE"
     INVALID_RESPONSE = "INVALID_RESPONSE"
+
+
+ERROR_HTTP_STATUSES = {
+    ErrorCode.INVALID_REQUEST: 422,
+    ErrorCode.NOT_FOUND: 404,
+    ErrorCode.IDEMPOTENCY_CONFLICT: 409,
+    ErrorCode.PAYMENT_MISMATCH: 422,
+    ErrorCode.AMOUNT_EXCEEDED: 422,
+    ErrorCode.PROVIDER_REJECTED: 502,
+    ErrorCode.TIMEOUT: 504,
+    ErrorCode.OUTCOME_UNKNOWN: 504,
+    ErrorCode.UNAVAILABLE: 503,
+}
 
 
 class ProviderFailure(Contract):

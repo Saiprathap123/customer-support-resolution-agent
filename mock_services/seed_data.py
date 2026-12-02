@@ -52,8 +52,7 @@ def seed_provider(store: ProviderStore) -> dict[str, int]:
                 message="Synthetic support ticket",
             )
             # Do not replay an initial state over later operator/provider updates.
-            if store.get_ticket(record.tenant_id, record.id) is None:
-                store.update_ticket(update)
+            store.update_ticket(update, only_if_absent=True)
             counts["tickets"] += 1
     return counts
 

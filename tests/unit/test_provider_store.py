@@ -116,3 +116,9 @@ def test_contract_rejects_invalid_minor_units(provider, amount):
     request = provider[2].model_dump() | {"amount_minor": amount}
     with pytest.raises(ValidationError):
         RefundRequest(**request)
+
+
+@pytest.mark.parametrize("key", [".", ".."])
+def test_every_accepted_key_must_remain_reconcilable(provider, key):
+    with pytest.raises(ValidationError):
+        RefundRequest(**(provider[2].model_dump() | {"idempotency_key": key}))

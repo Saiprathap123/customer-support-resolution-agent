@@ -135,9 +135,20 @@ class ProviderStore:
             ).fetchone()
         return RefundReceipt.model_validate_json(row[0]) if row else None
 
-    def update_ticket(self, request: TicketUpdate) -> TicketReceipt:
+    def update_ticket(
+        self, request: TicketUpdate, *, only_if_absent: bool = False
+    ) -> TicketReceipt:
         payload = request.model_dump_json()
         with self._connection(write=True) as db:
+            if only_if_absent:
+                row = db.execute(
+                    "SELECT receipt FROM operations WHERE tenant=? AND kind='ticket' "
+                    "AND resource_id=? "
+                    "ORDER BY sequence DESC LIMIT 1",
+                    (str(request.tenant_id), str(request.ticket_id)),
+                ).fetchone()
+                if row is not None:
+                    return TicketReceipt.model_validate_json(row[0])
             existing = self._existing(
                 db, request.tenant_id, "ticket", request.idempotency_key, payload
             )

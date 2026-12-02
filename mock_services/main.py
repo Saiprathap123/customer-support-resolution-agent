@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.providers.contracts import (
+    ERROR_HTTP_STATUSES,
     ErrorCode,
     ProviderError,
     ProviderFailure,
@@ -33,17 +34,8 @@ def create_app(
 
     @app.exception_handler(ProviderError)
     async def provider_error(request: Request, exc: ProviderError) -> JSONResponse:
-        statuses = {
-            ErrorCode.NOT_FOUND: 404,
-            ErrorCode.IDEMPOTENCY_CONFLICT: 409,
-            ErrorCode.PAYMENT_MISMATCH: 422,
-            ErrorCode.AMOUNT_EXCEEDED: 422,
-            ErrorCode.PROVIDER_REJECTED: 502,
-            ErrorCode.TIMEOUT: 504,
-            ErrorCode.OUTCOME_UNKNOWN: 504,
-        }
         return JSONResponse(
-            status_code=statuses.get(exc.code, 503),
+            status_code=ERROR_HTTP_STATUSES.get(exc.code, 503),
             content=ProviderFailure(code=exc.code, outcome_unknown=exc.outcome_unknown).model_dump(
                 mode="json"
             ),
@@ -62,7 +54,7 @@ def create_app(
     async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
             status_code=422,
-            content={"code": "PROVIDER_REJECTED", "outcome_unknown": False},
+            content={"code": "INVALID_REQUEST", "outcome_unknown": False},
             headers={"Cache-Control": "no-store"},
         )
 

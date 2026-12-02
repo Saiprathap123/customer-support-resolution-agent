@@ -61,6 +61,16 @@ def test_shipping_and_ticketing_fault_modes(mock_data, service, mode):
         )
 
 
+def test_invalid_payload_has_a_matching_validation_failure_code(mock_data):
+    _, request, path = mock_data
+    with TestClient(create_app(MockSettings(_env_file=None, state_path=path))) as client:
+        response = client.post(
+            "/payments/refunds", json=request.model_dump(mode="json") | {"amount_minor": 0}
+        )
+    assert response.status_code == 422
+    assert response.json() == {"code": "INVALID_REQUEST", "outcome_unknown": False}
+
+
 def test_changed_key_payload_and_foreign_tenant_are_rejected(mock_data):
     _, request, path = mock_data
     with TestClient(create_app(MockSettings(_env_file=None, state_path=path))) as client:

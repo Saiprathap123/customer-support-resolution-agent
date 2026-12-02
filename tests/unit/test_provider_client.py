@@ -111,6 +111,37 @@ def test_uncertain_not_found_is_not_a_confirmed_missing_lookup(mock_data):
     assert error.value.outcome_unknown
 
 
+def test_status_code_mismatch_cannot_confirm_write_rejection(mock_data):
+    transport = httpx.MockTransport(
+        lambda _: httpx.Response(
+            503,
+            json={
+                "code": "PROVIDER_REJECTED",
+                "outcome_unknown": False,
+            },
+        )
+    )
+    with MockProviderClient(transport=transport) as client, pytest.raises(ProviderError) as error:
+        client.refund(mock_data[1])
+    assert error.value.code == ErrorCode.INVALID_RESPONSE and error.value.outcome_unknown
+
+
+@pytest.mark.parametrize("fault", ["decoding", "nested_json"])
+def test_malformed_transport_and_json_errors_are_typed(mock_data, fault):
+    def send(request):
+        if fault == "decoding":
+            raise httpx.DecodingError("private response data")
+        return httpx.Response(200, content=b"[" * 5000 + b"0" + b"]" * 5000)
+
+    with (
+        MockProviderClient(transport=httpx.MockTransport(send)) as client,
+        pytest.raises(ProviderError) as error,
+    ):
+        client.refund(mock_data[1])
+    assert error.value.code == ErrorCode.INVALID_RESPONSE and error.value.outcome_unknown
+    assert "private" not in str(error.value)
+
+
 @pytest.mark.parametrize(
     "url", ["https://example.com", "http://127.0.0.1.evil.test", "file:///tmp/data"]
 )

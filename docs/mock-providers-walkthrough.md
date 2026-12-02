@@ -84,12 +84,15 @@ unknown outcome is not a selectable shipping/ticketing mode.
 - Refund requests bind tenant, order, payment reference, currency, integer minor-unit
   amount and stable idempotency key. The same key/payload returns the original receipt;
   altered payload returns a conflict. There is no fresh-key generation inside the client.
+  Keys consisting only of `.` or `..` are rejected so URL normalization cannot prevent lookup.
 - A serialized provider transaction checks the payment/order match and remaining captured
   balance. Concurrent requests cannot exceed it, including requests with distinct keys.
 - Success requires an explicit succeeded status, currency, provider reference and exact
   request fields. Malformed or mismatched receipts are not accepted as financial evidence.
 - Timeout/transport errors disclose only stable codes. An unconfirmed write remains
   uncertain; never infer failure or release an application reservation just from timeout.
+  Error status/code pairs must match the simulator contract; contradictory or malformed
+  responses remain uncertain for writes instead of becoming definitive rejections.
 - Refund lookup can return a confirmed point-in-time absence, an uncertain error, or a
   matching durable receipt. Absence is not permission to create a fresh refund key.
 - Ticket updates are idempotent per tenant/key. Replaying an older update returns its
