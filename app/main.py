@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.auth import auth_router
@@ -108,6 +109,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     identity_dependency, session_dependency = auth_dependencies(settings)
     app.include_router(auth_router(identity_dependency, session_dependency))
     app.include_router(ticket_router(identity_dependency, session_dependency))
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        error = ErrorResponse(
+            error_code="INVALID_REQUEST" if exc.status_code == 400 else "HTTP_ERROR",
+            retryable=False,
+            message="Request could not be completed",
+        )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=error.model_dump(),
+            headers={**(exc.headers or {}), "Cache-Control": "no-store"},
+        )
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:

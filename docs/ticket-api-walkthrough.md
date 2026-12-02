@@ -72,14 +72,17 @@ server-owned and cannot be used to impersonate someone or resolve a ticket.
 ## Validation, errors and retry behavior
 
 Categories: `order_status`, `refund`, `damaged_item`. Summary is stripped plain text,
-1–4000 characters. Extra body/query fields, malformed IDs and invalid filters are
+1–4000 characters; NUL characters are rejected because PostgreSQL cannot store them.
+Extra body/query fields, malformed IDs and invalid filters are
 rejected. Summaries are stored as text, not interpreted as HTML or instructions.
 Any future frontend must render them as text.
 
 Errors use the existing success/error_code/retryable/message envelope. Request-validation
 errors across the API now use **422 / INVALID_REQUEST**, without echoing inputs. Order
 path validation is documented with the same schema. Protected ticket responses/errors
-are `Cache-Control: no-store`.
+are `Cache-Control: no-store`. Body decoding failures can return typed 400 before schema
+validation; routing failures such as 404/405 also use a redacted error envelope and
+preserve required headers such as `Allow`.
 
 Database failures return 503. GET failures may be retried; unsafe writes are marked
 `retryable=false`. Ticket creation is not idempotent: submitting the same valid body

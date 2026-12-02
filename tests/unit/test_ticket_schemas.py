@@ -15,6 +15,7 @@ def test_summary_is_stripped_but_plain_text_is_preserved():
     "changes",
     [
         {"summary": "   "},
+        {"summary": "invalid\x00text"},
         {"summary": "x" * 4001},
         {"category": "approve_refund"},
         {"order_id": "invalid"},

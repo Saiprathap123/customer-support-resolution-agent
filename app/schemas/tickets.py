@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from app.db.models import SyncStatus, TicketCategory, TicketStatus
 
@@ -13,6 +13,13 @@ class TicketCreate(BaseModel):
     order_id: UUID
     category: TicketCategory
     summary: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+
+    @field_validator("summary")
+    @classmethod
+    def postgres_text(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("Summary must not contain NUL characters")
+        return value
 
 
 class TicketQuery(BaseModel):

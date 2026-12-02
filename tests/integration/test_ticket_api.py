@@ -77,6 +77,7 @@ def test_missing_and_hidden_ticket_and_order_are_indistinguishable(ticket_client
         {"customer_id": "forged-private-value"},
         {"status": "resolved"},
         {"summary": " "},
+        {"summary": "private\x00text"},
         {"summary": "private" * 700},
         {"category": "approve"},
     ],
