@@ -5,8 +5,8 @@ tokens against Auth0's public signing keys. We do not handle passwords or store 
 The current endpoint, `GET /auth/me`, returns only a verified subject and issuer.
 
 Authentication answers **who is calling?** Authorization answers **which records and
-actions can this person access?** The next slice binds verified identities to our
-tenant/customer or staff records. A token alone currently grants no business access.
+actions can this person access?** The [ownership slice](ownership-walkthrough.md) binds
+verified identities to tenant/customer or staff records. A token alone grants no business access.
 
 ## Your dashboard task
 
@@ -81,8 +81,8 @@ will be checked independently when that workflow is built.
   supply usable keys. Existing unexpired cached keys remain usable during network/HTTP
   failures. Malformed provider key data clears the cache and fails closed.
 - `/health` and `/ready` stay public. Readiness currently checks PostgreSQL, not Auth0.
-- No roles, permissions, customer ownership or financial execution are implemented by
-  this slice. Raw token claims must not become trusted database access parameters.
+- Token verification itself grants no role, ownership or financial permissions. Business
+  endpoints resolve current database bindings. Raw claims never become access parameters.
 - Custom Auth0 domains, production browser session design, rate limits and hosted
   deployment remain later work. Swagger is a local developer tool.
 

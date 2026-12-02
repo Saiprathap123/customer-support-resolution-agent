@@ -20,7 +20,7 @@ implemented, tested locally, and verified in CI; never report one as another.
 - [x] Draft product scope and acceptance scenarios.
 - [x] Draft component responsibilities and database safety design.
 - [x] Discuss the architecture and agree on synthetic business rules.
-- [ ] Resolve proposed technology and identity choices before their implementation.
+- [x] Select Faker and Auth0; frontend framework remains deferred until UI implementation.
 
 Exit: shared understanding of scope, business rules, architecture, and acceptance gates.
 
@@ -37,7 +37,8 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
 ### M2: Deterministic business workflow (Stage 1)
 
 - [x] PostgreSQL schema/migrations for all required tables; supporting seed records follow.
-- [ ] Tenant-scoped identity, ownership and reviewer authorization checks.
+- [x] Tenant-scoped identity bindings, order ownership and reviewer role guard.
+      Financial actions must revalidate authority in their own future services.
 - [x] Synthetic electronics catalog, customers, orders, payments, deliveries, returns,
       tickets and versioned policies.
 - [ ] Configurable mock payment, shipping and ticketing contracts.
