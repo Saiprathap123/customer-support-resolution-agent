@@ -464,7 +464,7 @@ def check_approval(
     recorded, _, _ = _records(db, access, approval_id)
     context = lock_proposal(db, access, recorded.proposal_id)
     lock_actor(db, access)
-    approval, proposal = context.approval, context.proposal
+    approval = context.approval
     if approval is None or approval.id != approval_id:
         raise ApprovalNotFound()
     moment = _time(now)
@@ -488,7 +488,7 @@ def approval_authority(
     *,
     allow_processing: bool = False,
 ) -> ApprovalCheck:
-    """Validate current human authority under the caller's locks; financial facts checked separately."""
+    """Check human authority under caller locks; financial facts are checked separately."""
     approval, proposal = context.approval, context.proposal
     if approval is None:
         return ApprovalCheck(valid=False, reason_code=ApprovalCode.PENDING)
