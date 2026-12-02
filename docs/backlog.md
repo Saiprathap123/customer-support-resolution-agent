@@ -42,8 +42,9 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
 - [x] Synthetic electronics catalog, customers, orders, payments, deliveries, returns,
       tickets and versioned policies.
 - [ ] Configurable mock payment, shipping and ticketing contracts.
+- [x] Ticket creation and scoped list/detail APIs with atomic audit evidence.
 - [ ] Deterministic eligibility, amount calculation and reason codes.
-- [ ] Ticket, investigation, proposal, decision, execution, inspection and manual
+- [ ] Investigation, proposal, decision, execution, workflow inspection and manual
       reconciliation APIs; minimum safe approval and execution path included here.
 - [ ] Durable refund reservation/idempotency and separate audit events.
 - [ ] Logging, error handling and minimal Langfuse trace linking.

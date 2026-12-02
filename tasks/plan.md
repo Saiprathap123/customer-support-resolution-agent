@@ -1,4 +1,15 @@
-# Current plan: identity bindings and scoped order reads
+# Current plan: ticket creation and scoped inspection
+
+2026-12-02: ownership PR #6 merged. The ticket slice follows ADR 0009: reuse shared
+authenticated dependencies, enforce database ownership and role boundaries, create an
+open ticket plus redacted audit evidence atomically, and provide bounded scoped list
+and detail endpoints. Validate with real PostgreSQL and signed-token HTTP tests, then
+full regression, package checks, independent review and a PR. No migration, dependency,
+provider call, automatic user binding or financial operation is introduced.
+
+Next milestone: configurable provider mocks, then eligibility and proposals.
+
+## Completed identity/ownership plan (historical)
 
 2026-12-02: seed PR #4 and Auth0 PR #5 merged. Hosted login was manually demonstrated
 by the user. The current feature follows ADR 0008: explicit one-tenant/role identity
