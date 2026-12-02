@@ -22,6 +22,7 @@ def test_migration_round_trip_and_no_metadata_drift(schema_factory) -> None:
             assert tables == {
                 "alembic_version",
                 "customers",
+                "access_bindings",
                 "products",
                 "orders",
                 "order_items",

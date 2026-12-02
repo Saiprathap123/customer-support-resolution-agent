@@ -51,7 +51,8 @@ Temporal, Paperclip, Nod, and DeepSeek Harness are research references, not depe
 
 | Records | What they establish |
 | --- | --- |
-| customers | Customer identity mapping; never infer identity from a submitted email |
+| customers | Business customer records; never infer identity from a submitted email |
+| access_bindings | Explicit issuer/subject mapping to one tenant, role and optional customer; see ADR 0008 |
 | orders, order_items | Ownership, purchased items, currency, paid amounts |
 | products, payments, deliveries | Explicit synthetic catalog and payment/shipping facts; additions supporting required seed scenarios |
 | returns | Return progress, request/receipt dates, inspection evidence |

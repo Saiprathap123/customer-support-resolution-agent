@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     Enum,
@@ -161,6 +162,33 @@ class Customer(TenantRecord, Base):
     external_auth_subject: Mapped[str] = mapped_column(String(200))
     name: Mapped[str] = mapped_column(String(200))
     email: Mapped[str] = mapped_column(String(320))
+
+
+class AccessRole(StrEnum):
+    CUSTOMER = "customer"
+    SUPPORT = "support"
+    REVIEWER = "reviewer"
+
+
+class AccessBinding(TenantRecord, Base):
+    __tablename__ = "access_bindings"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        UniqueConstraint("issuer", "subject"),
+        tenant_key("customer_id", "customers"),
+        CheckConstraint(
+            "(role = 'customer' AND customer_id IS NOT NULL) OR "
+            "(role IN ('support', 'reviewer') AND customer_id IS NULL)",
+            name="role_customer_binding",
+        ),
+        CheckConstraint("length(issuer) > 0 AND length(subject) > 0", name="identity_nonempty"),
+        Index("ix_access_bindings_tenant_customer", "tenant_id", "customer_id"),
+    )
+    issuer: Mapped[str] = mapped_column(String(500))
+    subject: Mapped[str] = mapped_column(String(200))
+    role: Mapped[AccessRole] = mapped_column(status_type(AccessRole, "access_role"))
+    customer_id: Mapped[UUID | None]
+    enabled: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
 
 
 class Product(TenantRecord, Base):
@@ -486,7 +514,7 @@ class AuditEvent(TenantRecord, Base):
         tenant_key("run_id", "workflow_runs"),
         Index("ix_audit_events_tenant_run_created", "tenant_id", "run_id", "created_at"),
     )
-    run_id: Mapped[UUID]
+    run_id: Mapped[UUID | None]
     actor: Mapped[str] = mapped_column(String(200))
     event_type: Mapped[str] = mapped_column(String(80))
     redacted_payload: Mapped[dict] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))

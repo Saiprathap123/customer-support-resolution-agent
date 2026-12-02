@@ -1,4 +1,15 @@
-# Seed-data feature tasks
+# Identity/ownership feature tasks
+
+- [x] Explicit binding schema, migration and tenant/customer/role constraints.
+- [x] Fresh identity resolution, scoped order service and reviewer guard.
+- [x] Local preview/apply provisioning with atomic append-only audit evidence.
+- [x] Authenticated context/order HTTP routes; verify tokens before database sessions.
+- [x] PostgreSQL and signed-token HTTP tests; migration rollback protects audit evidence.
+- [x] Ownership walkthrough and documentation reflect the implemented scope.
+- [x] Independent review and CI verification (139 tests; run 46823674954).
+- [x] Publish PR #6 for user review and customer-binding exercise.
+
+## Completed seed-data feature tasks
 
 - [x] Slice 1: deterministic records
   - Acceptance: stable IDs/UTC dates, fictional customer contacts, coherent amounts,

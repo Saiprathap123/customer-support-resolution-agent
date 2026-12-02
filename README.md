@@ -7,10 +7,11 @@ execute safely, and verify the outcome.
 ## Current status and scope
 
 Engineering foundation plus database schema: typed configuration, a minimal FastAPI
-application, PostgreSQL connection/readiness, 15 tenant-scoped application tables,
+application, PostgreSQL connection/readiness, 16 tenant-scoped application tables,
 Alembic migrations, Faker-based synthetic seed data, local Compose, locked dependencies
-and CI. Auth0 access-token validation and a verified-identity endpoint are implemented.
-Resource authorization, ticket endpoints and refund execution are the next features.
+and CI. Auth0 verification, explicit database access bindings, tenant/customer-scoped
+order reads and a reviewer role guard are implemented. Ticket endpoints, financial
+eligibility, approval validation and refund execution are the next features.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -65,7 +66,11 @@ API documentation: <http://127.0.0.1:8000/docs>.
   PostgreSQL cannot be reached. It does not yet validate schema/migration readiness.
 - Both endpoints are intentionally unauthenticated and reveal no business data.
 - `GET /auth/me`: verified subject and issuer only. Requires a custom-API access token;
-  returns 503 when Auth0 is unconfigured. It grants no customer or staff permissions.
+  returns 503 when Auth0 is unconfigured. Login alone grants no business permissions.
+- `GET /auth/access`: your explicit database role/tenant/customer binding; unprovisioned
+  or disabled users receive 403.
+- `GET /orders/{order_id}`: customer's own order or staff's tenant order. Missing and
+  inaccessible orders both return 404. Requires an enabled database access binding.
 
 Stop PostgreSQL with `docker compose stop postgres`; data is retained in its named volume.
 
@@ -81,6 +86,9 @@ Auth0 is optional for foundation checks. To enable it, configure `AUTH0_DOMAIN` 
 the [authentication walkthrough](docs/authentication-walkthrough.md) for the dashboard
 setup, manual login check, code responsibilities and security boundaries. No client
 secret is needed. Token tests require no hosted Auth0 account or network access.
+Follow the [ownership walkthrough](docs/ownership-walkthrough.md) to explicitly bind
+your login to a synthetic customer, prove isolation and inspect the implementation.
+The local operator command previews by default and commits only with `--apply`.
 
 ## Checks and tests
 

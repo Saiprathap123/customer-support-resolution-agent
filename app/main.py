@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.auth import auth_router
+from app.auth.access import AccessDenied, OrderNotFound
 from app.auth.tokens import AuthenticationError, TokenVerifier
 from app.config import Settings, get_settings
 from app.db.session import make_engine
@@ -109,6 +110,36 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if exc.status == 401:
             headers["WWW-Authenticate"] = "Bearer"
         return JSONResponse(status_code=exc.status, content=error.model_dump(), headers=headers)
+
+    @app.exception_handler(AccessDenied)
+    async def access_denied(request: Request, exc: AccessDenied) -> JSONResponse:
+        error = ErrorResponse(
+            error_code="ACCESS_DENIED", retryable=False, message="Business access is not permitted"
+        )
+        return JSONResponse(
+            status_code=403, content=error.model_dump(), headers={"Cache-Control": "no-store"}
+        )
+
+    @app.exception_handler(OrderNotFound)
+    async def order_not_found(request: Request, exc: OrderNotFound) -> JSONResponse:
+        error = ErrorResponse(
+            error_code="ORDER_NOT_FOUND", retryable=False, message="Order not found"
+        )
+        return JSONResponse(
+            status_code=404, content=error.model_dump(), headers={"Cache-Control": "no-store"}
+        )
+
+    @app.exception_handler(SQLAlchemyError)
+    async def database_error(request: Request, exc: SQLAlchemyError) -> JSONResponse:
+        logger.warning("database_request_failed")
+        error = ErrorResponse(
+            error_code="DATABASE_UNAVAILABLE",
+            retryable=True,
+            message="Database operation is unavailable",
+        )
+        return JSONResponse(
+            status_code=503, content=error.model_dump(), headers={"Cache-Control": "no-store"}
+        )
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

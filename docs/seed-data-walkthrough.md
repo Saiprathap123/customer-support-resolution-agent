@@ -88,8 +88,8 @@ offsets from that point. `created_at` records fixture ingestion, not the origina
 time. Rerunning does not silently age or refresh records.
 
 `demo:customer:1` through `demo:customer:3` are placeholder authentication subjects, not
-tokens or real Auth0 users. The auth feature will define an explicit linking/bootstrap
-procedure; never grant ownership by matching a submitted email alone.
+tokens or real Auth0 users. The [ownership walkthrough](ownership-walkthrough.md) describes
+explicit local provisioning; never grant ownership by matching a submitted email alone.
 
 No workflow runs, proposals, approvals, refund operations or audit events are seeded.
 The command preserves modified rows, so rerunning does not guarantee every scenario

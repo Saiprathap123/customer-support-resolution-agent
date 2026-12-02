@@ -1,4 +1,19 @@
-# Implementation plan: deterministic synthetic seed data
+# Current plan: identity bindings and scoped order reads
+
+2026-12-02: seed PR #4 and Auth0 PR #5 merged. Hosted login was manually demonstrated
+by the user. The current feature follows ADR 0008: explicit one-tenant/role identity
+bindings, database-enforced customer correspondence, fresh service authorization,
+protected context/order reads, and operator provisioning with atomic audit evidence.
+
+Ordered slices: schema/services with real PostgreSQL tests; HTTP/CLI with offline signed
+JWT tests; documentation and full regression; independent review and CI. No real-user
+membership or elevated role is granted automatically. The user's next hands-on exercise
+is previewing and applying their own customer binding using the ownership walkthrough.
+
+Acceptance and threat boundaries: docs/decisions/0008-identity-ownership.md.
+Next feature: ticket creation/inspection using these same authorization controls.
+
+## Completed seed-data plan (historical)
 
 Source: docs/product-blueprint.md, docs/backlog.md and the user's approved Faker choice.
 

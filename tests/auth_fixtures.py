@@ -1,3 +1,5 @@
+"""Offline RSA/Auth0 fixtures shared by unit and HTTP/database integration tests."""
+
 import io
 import json
 import time
