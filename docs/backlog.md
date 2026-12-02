@@ -41,7 +41,8 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
       Financial actions must revalidate authority in their own future services.
 - [x] Synthetic electronics catalog, customers, orders, payments, deliveries, returns,
       tickets and versioned policies.
-- [ ] Configurable mock payment, shipping and ticketing contracts.
+- [x] Durable local mock payment, shipping and ticketing contracts/fault scenarios.
+      Wiring business operations to these adapters follows in the execution workflow.
 - [x] Ticket creation and scoped list/detail APIs with atomic audit evidence.
 - [ ] Deterministic eligibility, amount calculation and reason codes.
 - [ ] Investigation, proposal, decision, execution, workflow inspection and manual

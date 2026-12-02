@@ -1,4 +1,14 @@
-# Ticket API feature tasks
+# Deterministic resolution branch tasks
+
+- [x] Adopt small tested commits, batched PRs and feature-branch CI.
+- [x] Provider contracts and independent stable-key/balance-safe ledger.
+- [x] Configurable payment/shipping/ticketing HTTP mocks and typed no-retry client.
+- [x] Explicit provider bootstrap, packaging and walkthrough.
+- [ ] Full provider regression/build checks, independent review and branch CI.
+- [ ] Next commit group: deterministic refund eligibility/proposals.
+- [ ] Reviewed batch PR at the broader workflow checkpoint.
+
+## Completed ticket API feature tasks
 
 - [x] Reuse authentication/session dependencies across route modules.
 - [x] Typed create/query/detail/page contracts and deterministic ticket services.

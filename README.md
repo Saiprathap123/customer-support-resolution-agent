@@ -11,7 +11,8 @@ application, PostgreSQL connection/readiness, 16 tenant-scoped application table
 Alembic migrations, Faker-based synthetic seed data, local Compose, locked dependencies
 and CI. Auth0 verification, explicit database access bindings, tenant/customer-scoped
 order reads, ticket creation/inspection and a reviewer role guard are implemented.
-Mock providers, financial eligibility, approval validation and refund execution follow.
+Durable local HTTP provider mocks and typed clients are implemented independently.
+Financial eligibility, approval validation, refund execution and provider integration follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -94,17 +95,20 @@ secret is needed. Token tests require no hosted Auth0 account or network access.
 Follow the [ownership walkthrough](docs/ownership-walkthrough.md) to explicitly bind
 your login to a synthetic customer, prove isolation and inspect the implementation.
 The local operator command previews by default and commits only with `--apply`.
+The [mock-provider walkthrough](docs/mock-providers-walkthrough.md) explains the separate
+loopback simulator, explicit bootstrap, configurable failures and restart recovery. It
+needs no new keys. Product routes are not yet wired to provider calls.
 
 ## Checks and tests
 
 ```powershell
-uv run --locked ruff format --check app scripts tests migrations pyproject.toml
-uv run --locked ruff check app scripts tests migrations pyproject.toml
+uv run --locked ruff format --check app mock_services scripts tests migrations pyproject.toml
+uv run --locked ruff check app mock_services scripts tests migrations pyproject.toml
 uv run --locked pytest tests/unit -q
 # Once only: create the separate test database, not the application database.
 docker compose exec -T postgres createdb -U support support_test
 $env:TEST_DATABASE_URL = "postgresql+psycopg://support:support-local-only@127.0.0.1:55432/support_test"
-uv run --locked pytest tests/integration -m postgres -q
+uv run --locked pytest tests/integration -q
 docker compose --env-file .env.example config --quiet
 uv build --no-sources
 ```
@@ -112,12 +116,13 @@ uv build --no-sources
 For macOS/Linux, set `TEST_DATABASE_URL` using `export TEST_DATABASE_URL='...'`.
 Database tests create isolated UUID-named schemas within the separate test database,
 exercise migration round trips/constraints and remove only those schemas afterward.
-Integration tests skip locally when `TEST_DATABASE_URL` is unset; CI supplies it and
+PostgreSQL tests skip locally when `TEST_DATABASE_URL` is unset; CI supplies it and
 starts its own PostgreSQL service. Unit tests require no running database or model calls.
 
 The workflow runs formatting, lint, unit tests, migrations/model-drift checks, real
 PostgreSQL constraint tests, Compose validation, builds and a wheel import on pull requests
-and pushes to `main`. This is CI; there is no deployment target or CD rollout yet.
+and pushes to `main` and `feat/**`. Small tested commits are pushed for CI; PRs are
+batched at workflow checkpoints. This is CI; there is no deployment target or CD rollout yet.
 
 ## Migrations and seed data
 

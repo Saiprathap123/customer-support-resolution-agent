@@ -1,4 +1,16 @@
-# Current plan: ticket creation and scoped inspection
+# Current plan: provider contracts, then deterministic eligibility/proposals
+
+2026-12-02: ticket PR #7 merged. User requests small tested commits, batched PRs and CI
+on feature-branch pushes. Continue on feat/deterministic-resolution without opening a
+provider-only PR. Follow ADR 0010 for independently durable synthetic provider HTTP
+services and typed clients. Next commit group implements deterministic eligibility and
+proposals; a broader workflow checkpoint will receive a reviewed batch PR.
+
+Provider slices: strict contracts and SQLite provider ledger; fault-configurable local
+HTTP simulator and no-retry client; bootstrap/packaging/docs; full local and branch CI.
+No business refund execution, real-account grant, external credentials or LLM is added.
+
+## Completed ticket API plan (historical)
 
 2026-12-02: ownership PR #6 merged. The ticket slice follows ADR 0009: reuse shared
 authenticated dependencies, enforce database ownership and role boundaries, create an
