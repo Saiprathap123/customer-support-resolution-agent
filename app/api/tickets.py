@@ -18,7 +18,7 @@ def ticket_router(
     router = APIRouter(
         prefix="/tickets",
         tags=["Tickets"],
-        responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 422, 503)},
+        responses={code: {"model": ErrorResponse} for code in (400, 401, 403, 404, 422, 503)},
     )
 
     @router.post("", status_code=201, response_model=TicketView)
