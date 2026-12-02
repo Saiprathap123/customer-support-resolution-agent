@@ -19,7 +19,6 @@ def facts():
             "customer_id": uuid4(),
             "order_id": uuid4(),
             "category": "refund",
-            "ticket_status": "open",
             "order_status": "delivered",
             "paid_amount_minor": 1000000,
             "refunded_amount_minor": 0,

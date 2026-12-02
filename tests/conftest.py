@@ -2,7 +2,11 @@ import pytest
 
 from app.config import Settings
 
-pytest_plugins = ["tests.auth_fixtures", "tests.provider_fixtures"]
+pytest_plugins = [
+    "tests.auth_fixtures",
+    "tests.provider_fixtures",
+    "tests.integration.assessment_fixtures",
+]
 
 
 @pytest.fixture

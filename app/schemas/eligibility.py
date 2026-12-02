@@ -13,7 +13,6 @@ from app.db.models import (
     RefundStatus,
     ReturnStatus,
     TicketCategory,
-    TicketStatus,
 )
 
 Timestamp = Annotated[AwareDatetime, AfterValidator(lambda value: value.astimezone(UTC))]
@@ -70,7 +69,6 @@ class RefundFacts(Evidence):
     customer_id: UUID
     order_id: UUID
     category: TicketCategory
-    ticket_status: TicketStatus
     order_status: OrderStatus
     paid_amount_minor: Money
     refunded_amount_minor: Money

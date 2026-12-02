@@ -15,8 +15,12 @@ class TicketNotFound(Exception):
     pass
 
 
-def _scope(query: Select[tuple[Ticket]], access: AccessContext) -> Select[tuple[Ticket]]:
-    query = query.where(Ticket.tenant_id == access.tenant_id)
+def scoped_tickets(access: AccessContext) -> Select[tuple[Ticket]]:
+    query = (
+        select(Ticket)
+        .where(Ticket.tenant_id == access.tenant_id)
+        .execution_options(populate_existing=True)
+    )
     if access.role == AccessRole.CUSTOMER:
         query = query.where(Ticket.customer_id == access.customer_id)
     return query
@@ -60,7 +64,7 @@ def create_ticket(db: Session, identity: Identity, request: TicketCreate) -> Tic
 
 def get_ticket(db: Session, identity: Identity, ticket_id: UUID) -> TicketView:
     access = resolve_access(db, identity)
-    ticket = db.scalar(_scope(select(Ticket), access).where(Ticket.id == ticket_id))
+    ticket = db.scalar(scoped_tickets(access).where(Ticket.id == ticket_id))
     if ticket is None:
         raise TicketNotFound()
     return TicketView.model_validate(ticket)
@@ -68,7 +72,7 @@ def get_ticket(db: Session, identity: Identity, ticket_id: UUID) -> TicketView:
 
 def list_tickets(db: Session, identity: Identity, request: TicketQuery) -> TicketPage:
     access = resolve_access(db, identity)
-    query = _scope(select(Ticket), access)
+    query = scoped_tickets(access)
     for field in ("status", "category", "order_id"):
         value = getattr(request, field)
         if value is not None:
