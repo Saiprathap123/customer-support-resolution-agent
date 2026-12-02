@@ -27,7 +27,7 @@ def access_client(db, case, auth_settings, jwks_server, signed_token, monkeypatc
         opened.append(True)
         return nullcontext(db)
 
-    monkeypatch.setattr("app.api.auth.Session", session)
+    monkeypatch.setattr("app.api.dependencies.Session", session)
     with TestClient(create_app(auth_settings)) as client:
         client.headers["Authorization"] = "Bearer " + signed_token({"role": "reviewer"})
         yield client, binding, opened

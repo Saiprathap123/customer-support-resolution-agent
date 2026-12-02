@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.auth import auth_router
+from app.api.dependencies import auth_dependencies
 from app.auth.access import AccessDenied, OrderNotFound
 from app.auth.tokens import AuthenticationError, TokenVerifier
 from app.config import Settings, get_settings
@@ -101,7 +102,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.token_verifier = TokenVerifier(settings) if settings.auth0_domain else None
     app.add_middleware(RequestLoggingMiddleware)
-    app.include_router(auth_router(settings))
+    identity_dependency, session_dependency = auth_dependencies(settings)
+    app.include_router(auth_router(identity_dependency, session_dependency))
 
     @app.exception_handler(AuthenticationError)
     async def authentication_error(request: Request, exc: AuthenticationError) -> JSONResponse:
