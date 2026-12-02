@@ -6,6 +6,7 @@ pytest_plugins = [
     "tests.auth_fixtures",
     "tests.provider_fixtures",
     "tests.integration.assessment_fixtures",
+    "tests.integration.refund_fixtures",
 ]
 
 
