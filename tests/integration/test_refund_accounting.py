@@ -163,6 +163,41 @@ def test_wrong_hash_cannot_create_any_financial_effect(refund_case):
         assert db.get(Order, case.proposal.order_id).reserved_amount_minor == 0
 
 
+def test_legacy_unknown_dispatch_history_cannot_be_reclassified_as_first_attempt(refund_case):
+    case = refund_case
+    with Session(case.engine) as db, db.begin():
+        legacy = RefundOperation(
+            tenant_id=db.get(ActionProposal, case.proposal.id).tenant_id,
+            order_id=case.proposal.order_id,
+            proposal_id=case.proposal.id,
+            amount_minor=249900,
+            currency="INR",
+            idempotency_key="legacy-key",
+            status="submitted",
+        )
+        db.add(legacy)
+        db.get(Order, case.proposal.order_id).reserved_amount_minor = 249900
+        db.get(ActionProposal, case.proposal.id).status = "processing"
+        db.flush()
+        legacy_id = legacy.id
+    with (
+        Session(case.engine) as db,
+        pytest.raises(RefundConflict, match="REFUND_HISTORY_UNSUPPORTED"),
+        db.begin(),
+    ):
+        prepare_refund(
+            db,
+            case.identity,
+            case.proposal.id,
+            RefundCommand(expected_payload_hash=case.proposal.payload_hash),
+            now=case.now,
+            retry_operation_id=legacy_id,
+        )
+    with Session(case.engine) as db:
+        assert db.get(RefundOperation, legacy_id).dispatch_attempts == 0
+        assert db.get(Order, case.proposal.order_id).reserved_amount_minor == 249900
+
+
 def test_multiple_dispatches_cannot_release_reservation_on_one_negative_response(refund_case):
     case = refund_case
     plan = reserve(case)

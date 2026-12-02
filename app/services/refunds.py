@@ -191,6 +191,8 @@ def prepare_refund(
         raise RefundNotFound()
     if operation is not None and (retry_operation_id is None or operation.status in TERMINAL):
         return DispatchPlan(_view(operation, context))
+    if operation is not None and operation.dispatch_attempts == 0:
+        raise RefundConflict("REFUND_HISTORY_UNSUPPORTED")
     if operation is not None and operation.dispatch_attempts >= 3:
         raise RefundConflict("REFUND_ATTEMPT_LIMIT")
     moment = _time(now)

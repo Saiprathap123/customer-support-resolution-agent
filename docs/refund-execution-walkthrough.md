@@ -94,6 +94,10 @@ funds reserved and does not pay again. A definite rejection releases funds only 
 sole initial dispatch. After multiple dispatches, one negative result cannot establish
 that all earlier calls failed. Key conflicts also retain the reservation.
 
+An older operation with no recorded dispatch count can be inspected/reconciled, but
+cannot be redispatched (`REFUND_HISTORY_UNSUPPORTED`). Unknown history is never treated
+as proof that an operation has had only one attempt.
+
 Remove a terminal override after stopping the simulator:
 
 ```powershell
