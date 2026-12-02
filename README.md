@@ -10,8 +10,8 @@ Engineering foundation plus database schema: typed configuration, a minimal Fast
 application, PostgreSQL connection/readiness, 16 tenant-scoped application tables,
 Alembic migrations, Faker-based synthetic seed data, local Compose, locked dependencies
 and CI. Auth0 verification, explicit database access bindings, tenant/customer-scoped
-order reads and a reviewer role guard are implemented. Ticket endpoints, financial
-eligibility, approval validation and refund execution are the next features.
+order reads, ticket creation/inspection and a reviewer role guard are implemented.
+Mock providers, financial eligibility, approval validation and refund execution follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -71,6 +71,11 @@ API documentation: <http://127.0.0.1:8000/docs>.
   or disabled users receive 403.
 - `GET /orders/{order_id}`: customer's own order or staff's tenant order. Missing and
   inaccessible orders both return 404. Requires an enabled database access binding.
+- `POST /tickets`: customer/support creation for a permitted order; commits a redacted
+  audit event with the ticket. Returns 201; no refund or provider call is initiated.
+- `GET /tickets` and `GET /tickets/{ticket_id}`: scoped, bounded list and inspection.
+  See the [ticket walkthrough](docs/ticket-api-walkthrough.md) for the hands-on exercise,
+  role matrix, filters, validation and non-idempotent POST retry limits.
 
 Stop PostgreSQL with `docker compose stop postgres`; data is retained in its named volume.
 

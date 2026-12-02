@@ -104,7 +104,8 @@ downgrading past this migration fails if runless evidence would be incompatible.
 - `app/auth/access.py`: typed contexts, current membership lookup and scoped reads.
 - `app/auth/provision.py`: grant/disable invariants and audit evidence.
 - `app/auth/manage_access.py`: preview/apply command and redacted errors.
-- `app/api/auth.py`: authenticated HTTP adapters; identity verification precedes sessions.
+- `app/api/dependencies.py`: shared verification before database session creation.
+- `app/api/auth.py`: authenticated identity/access/order HTTP adapters.
 - `migrations/versions/0002_access_bindings.py`: explicit schema change.
 - `tests/integration/test_access*.py`, `test_provision.py`: real PostgreSQL constraints,
   signed-token HTTP paths, ownership denial, revocation and audit rollback checks.
@@ -114,5 +115,5 @@ local provisioning. Production operator authentication, RLS, multiple membership
 role administration need separate designs. In-flight reads can finish after a concurrent
 disable; later financial operations must revalidate authority inside their transaction.
 
-Next: ticket creation and inspection using these same deterministic ownership checks,
-then eligibility, proposals and human approval. Stage 1 still has no agents or LLM calls.
+The [ticket API](ticket-api-walkthrough.md) reuses these ownership checks. Provider mocks,
+eligibility, proposals and human approval follow. Stage 1 still has no agents or LLM calls.
