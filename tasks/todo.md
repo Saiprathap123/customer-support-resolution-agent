@@ -6,8 +6,8 @@
 - [x] Authenticated context/order HTTP routes; verify tokens before database sessions.
 - [x] PostgreSQL and signed-token HTTP tests; migration rollback protects audit evidence.
 - [x] Ownership walkthrough and documentation reflect the implemented scope.
-- [ ] Independent review and final CI verification.
-- [ ] Publish PR for user review and customer-binding exercise.
+- [x] Independent review and CI verification (139 tests; run 46823674954).
+- [x] Publish PR #6 for user review and customer-binding exercise.
 
 ## Completed seed-data feature tasks
 
