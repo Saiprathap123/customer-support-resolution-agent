@@ -86,6 +86,8 @@ Call `/auth/access` from each browser to confirm customer versus reviewer access
   disablement. Its `decision` can remain `approved` while `state` is `expired` or
   `invalidated`. Recorded `approved` state alone does not prove current usability;
   `/validation` also checks authority and financial evidence.
+- A backward server-clock correction cannot make a future-dated decision usable;
+  validation fails closed until the decision timestamp is reached.
 - For a disposable reviewer identity, repeat its exact grant arguments with
   `--disable --apply`. Validation then reports `REVIEWER_AUTHORITY_REVOKED`; the old
   decision remains unchanged. The CLI cannot re-enable a disabled binding.

@@ -298,3 +298,42 @@ def test_expiry_preserves_historical_decision_and_never_renews_request(db, appro
     assert historical.decided_at == approved.decided_at
     assert historical.expires_at == pending.expires_at and historical.state == "expired"
     assert db.scalar(select(func.count()).select_from(Approval)) == 1
+
+
+def test_clock_rollback_cannot_validate_a_future_reviewer_decision(db, approval_case):
+    ac = approval_case
+    pending = requested(db, ac).approval
+    decide_approval(
+        db,
+        ac.reviewer_identity,
+        pending.id,
+        ReviewerDecision(
+            expected_payload_hash=ac.proposal.payload_hash,
+            decision="approved",
+        ),
+        now=ac.case.now + timedelta(hours=20),
+    )
+    check = check_approval(db, ac.case.identity, pending.id, now=ac.case.now + timedelta(hours=19))
+    assert not check.valid and check.reason_code == ApprovalCode.FORMAT
+
+
+def test_request_replay_expiring_during_evidence_read_records_expiry(
+    db, approval_case, monkeypatch
+):
+    import app.services.approvals as approvals
+
+    ac = approval_case
+    pending = requested(db, ac).approval
+    moment = [ac.case.now + timedelta(hours=23)]
+    original = approvals._fresh
+
+    def crossing_deadline(*args):
+        fresh = original(*args)
+        moment[0] = pending.expires_at
+        return fresh
+
+    monkeypatch.setattr(approvals, "utc_now", lambda: moment[0])
+    monkeypatch.setattr(approvals, "_fresh", crossing_deadline)
+    result = request_approval(db, ac.case.identity, ac.proposal.id, ac.request)
+    assert result.error == ApprovalCode.EXPIRED
+    assert db.get(ActionProposal, ac.proposal.id).status.value == "expired"

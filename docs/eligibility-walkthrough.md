@@ -92,8 +92,9 @@ other rules pass. No proposal exists for non-eligible outcomes.
 
 Runs await approval/information, escalate, or complete the assessment without an action.
 Ticket status is unchanged: a completed assessment is not a resolved support case.
-No pending approval row is fabricated here. Reviewer decisions, 24-hour approval validity,
-fresh execution checks, reservations and refunds are the next commit groups.
+No pending approval row is fabricated here. Explicit requests, reviewer decisions and
+24-hour approval validation are covered by the [approval exercise](approval-walkthrough.md).
+Fresh execution checks, reservations and refunds are the next commit group.
 
 ## Snapshot and retry semantics
 

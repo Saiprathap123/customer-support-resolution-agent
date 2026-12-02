@@ -323,7 +323,10 @@ def request_approval(
             raise ApprovalConflict(ApprovalCode.NOT_PENDING)
         if not _fresh(db, context, moment):
             return _unusable(db, context, access.binding_id, ApprovalCode.STALE, _time(now))
-        return ApprovalOutcome(_view(context.approval, context.proposal, context.run, _time(now)))
+        moment = _time(now)
+        if moment >= context.approval.expires_at:
+            return _unusable(db, context, access.binding_id, ApprovalCode.EXPIRED, moment)
+        return ApprovalOutcome(_view(context.approval, context.proposal, context.run, moment))
     if context.proposal.status != ProposalStatus.PENDING:
         raise ApprovalConflict(ApprovalCode.NOT_PENDING)
     _actor_ids(db, context, None)
@@ -477,6 +480,7 @@ def check_approval(
         or approval.payload_hash != proposal.payload_hash
         or approval.decided_at is None
         or not approval.created_at <= approval.decided_at < approval.expires_at
+        or approval.decided_at > moment
         or approval.expires_at != approval.created_at + LIFETIME
     ):
         return ApprovalCheck(valid=False, reason_code=ApprovalCode.FORMAT)
@@ -500,6 +504,9 @@ def check_approval(
         return ApprovalCheck(valid=False, reason_code=ApprovalCode.FORMAT)
     if not _fresh(db, context, moment):
         return ApprovalCheck(valid=False, reason_code=ApprovalCode.STALE)
-    if _time(now) >= approval.expires_at:
+    moment = _time(now)
+    if moment >= approval.expires_at:
         return ApprovalCheck(valid=False, reason_code=ApprovalCode.EXPIRED)
+    if moment < approval.decided_at:
+        return ApprovalCheck(valid=False, reason_code=ApprovalCode.FORMAT)
     return ApprovalCheck(valid=True, reason_code=ApprovalCode.VALID)
