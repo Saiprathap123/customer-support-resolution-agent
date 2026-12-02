@@ -4,7 +4,8 @@
 - [x] Provider contracts and independent stable-key/balance-safe ledger.
 - [x] Configurable payment/shipping/ticketing HTTP mocks and typed no-retry client.
 - [x] Explicit provider bootstrap, packaging and walkthrough.
-- [ ] Full provider regression/build checks, independent review and branch CI.
+- [x] Full provider regression/build checks, independent review and branch CI (234 tests;
+      verified commit 21e8c3d, run 46833918154). No provider-only PR opened.
 - [ ] Next commit group: deterministic refund eligibility/proposals.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 
