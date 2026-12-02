@@ -129,5 +129,5 @@ def test_downgrade_refuses_to_discard_runless_audit_evidence(schema_factory):
         assert connection.scalar(text("SELECT count(*) FROM audit_events")) == 1
         assert (
             connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0002_access_bindings"
+            == "0003_approved_workflow_state"
         )

@@ -113,6 +113,7 @@ class TicketStatus(StrEnum):
 
 class RunStatus(StrEnum):
     STARTED = "started"
+    APPROVED = "approved"
     AWAITING_INFORMATION = "awaiting_information"
     AWAITING_APPROVAL = "awaiting_approval"
     PROCESSING = "processing"
