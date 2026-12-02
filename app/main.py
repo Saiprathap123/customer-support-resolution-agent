@@ -14,6 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.api.assessments import assessment_router
 from app.api.auth import auth_router
 from app.api.dependencies import auth_dependencies
 from app.api.tickets import ticket_router
@@ -22,6 +23,7 @@ from app.auth.tokens import AuthenticationError, TokenVerifier
 from app.config import Settings, get_settings
 from app.db.session import make_engine
 from app.schemas.common import ErrorResponse
+from app.services.assessments import AssessmentFormatError, AssessmentNotFound, ProposalNotFound
 from app.services.tickets import TicketNotFound
 
 logger = logging.getLogger(__name__)
@@ -109,6 +111,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     identity_dependency, session_dependency = auth_dependencies(settings)
     app.include_router(auth_router(identity_dependency, session_dependency))
     app.include_router(ticket_router(identity_dependency, session_dependency))
+    app.include_router(assessment_router(identity_dependency, session_dependency))
+
+    @app.exception_handler(AssessmentFormatError)
+    @app.exception_handler(AssessmentNotFound)
+    @app.exception_handler(ProposalNotFound)
+    async def assessment_error(
+        request: Request,
+        exc: AssessmentFormatError | AssessmentNotFound | ProposalNotFound,
+    ) -> JSONResponse:
+        code, message = {
+            AssessmentFormatError: (
+                "ASSESSMENT_FORMAT_UNSUPPORTED",
+                "Stored assessment cannot be used",
+            ),
+            AssessmentNotFound: ("WORKFLOW_NOT_FOUND", "Workflow run not found"),
+            ProposalNotFound: ("PROPOSAL_NOT_FOUND", "Proposal not found"),
+        }[type(exc)]
+        error = ErrorResponse(error_code=code, retryable=False, message=message)
+        return JSONResponse(
+            status_code=409 if isinstance(exc, AssessmentFormatError) else 404,
+            content=error.model_dump(),
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
