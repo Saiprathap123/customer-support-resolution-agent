@@ -41,6 +41,9 @@ two already establish ambiguity and prohibit a proposal.
   changing financial evidence. New request ID means a new assessment. Order-then-ticket
   row locking serializes creation/replay; future execution uses the same order-first rule.
 - Persist workflow, normalized eligibility output and redacted audit evidence atomically.
+- Load all financial facts in one PostgreSQL statement snapshot. Parent order/ticket
+  locks serialize assessment writes but do not serialize unrelated child-fact updates;
+  separate READ COMMITTED statements must not be combined into an eligibility proof.
   Eligible bounded cases additionally get one pending immutable ActionProposal containing
   the exact full-order action, versioned facts/rules and SHA-256 evidence/payload hashes.
 - The snapshot excludes complaint text, customer contacts and raw policy chunks. A digest

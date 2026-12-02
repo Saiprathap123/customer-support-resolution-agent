@@ -74,6 +74,57 @@ def test_concurrent_replay_creates_exactly_one_run_and_proposal(committed_assess
             assert db.scalar(select(func.count()).select_from(model)) == 1
 
 
+def test_proposal_never_combines_facts_from_incompatible_commits(committed_assessment_case):
+    from sqlalchemy import update
+    from sqlalchemy.orm import Session
+
+    from app.db.models import InspectionStatus, Payment, PaymentStatus, Return
+
+    case = committed_assessment_case
+    with Session(case.engine) as writer, writer.begin():
+        writer.execute(
+            update(Payment)
+            .where(Payment.id == demo_id("payments", "eligible_refund"))
+            .values(status=PaymentStatus.PENDING)
+        )
+    switched = []
+
+    def change_after_return_read(connection, cursor, statement, parameters, context, executemany):
+        if (
+            not switched
+            and statement.lstrip().lower().startswith("select")
+            and "returns" in statement.lower()
+        ):
+            switched.append(True)
+            with Session(case.engine) as writer, writer.begin():
+                writer.execute(
+                    update(Payment)
+                    .where(Payment.id == demo_id("payments", "eligible_refund"))
+                    .values(status=PaymentStatus.CAPTURED)
+                )
+                writer.execute(
+                    update(Return)
+                    .where(Return.id == demo_id("returns", "eligible_refund"))
+                    .values(inspection_status=InspectionStatus.FAILED)
+                )
+
+    with Session(case.engine) as reader, reader.begin():
+        connection = reader.connection()
+        event.listen(connection, "after_cursor_execute", change_after_return_read)
+        try:
+            result = assess_ticket(
+                reader,
+                case.identity,
+                case.ticket_id,
+                AssessmentRequest(request_id=uuid4()),
+                now=case.now,
+            )
+        finally:
+            event.remove(connection, "after_cursor_execute", change_after_return_read)
+        assert switched
+        assert result.view.result.outcome != "eligible" and result.view.proposal is None
+
+
 def test_persisted_assessment_is_replayable_and_contains_no_approval_or_money_effect(
     db, assessment_case
 ):

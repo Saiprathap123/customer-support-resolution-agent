@@ -118,6 +118,12 @@ call. Generic DB errors remain conservatively non-retryable for POSTs; after an 
 response, preserve the UUID and explicitly replay the identical request or inspect the
 known run. Never generate a fresh UUID automatically as a retry.
 
+All financial evidence comes from one PostgreSQL statement snapshot. Parent row locks
+alone do not prevent concurrent changes to payment or inspection rows. The coherent
+snapshot prevents an old passed inspection and a new captured payment from being
+combined when no committed state was actually eligible. A real concurrent-writer test
+reproduces that race and confirms no proposal is created.
+
 ## Files and verification
 
 - `app/schemas/eligibility.py`, `app/services/eligibility.py`: immutable typed facts and pure rules.
