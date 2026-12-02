@@ -5,8 +5,8 @@
 - [x] Owned creation, scoped list/detail, reviewer write denial and atomic audit evidence.
 - [x] Signed-token HTTP tests, input redaction and safe read/unsafe write retry semantics.
 - [x] Ticket walkthrough and current-scope documentation.
-- [ ] Full regression/build checks, independent review and CI.
-- [ ] Publish feature PR and hands-on ticket exercise.
+- [x] Full regression/build checks, independent review and CI (184 tests; run 46828301392).
+- [x] Publish PR #7 and hands-on ticket exercise.
 
 ## Completed identity/ownership feature tasks
 
