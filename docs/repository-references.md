@@ -17,4 +17,3 @@ Recheck current source, license, compatibility and operational behavior before a
 - First agent review: revisit Cloudflare's AI/tool and data-isolation audit methodology;
   validate any findings with reproducible cases and our own tests.
 - Sherlock stays in the reference catalog unless a concrete in-scope use emerges.
-
