@@ -43,10 +43,21 @@ class RunBudget:
     def __init__(self, config: AgentConfig, *, clock: Callable[[], float] = monotonic) -> None:
         self.config, self.clock, self.started = config, clock, clock()
         self.steps = self.model_calls = self.reserved_tokens = self.reserved_cost_microusd = 0
+        self.halted_reason: str | None = None
 
     def check_time(self) -> None:
-        if self.clock() - self.started >= self.config.timeout_seconds:
+        self.remaining_seconds()
+
+    def remaining_seconds(self) -> float:
+        if self.halted_reason is not None:
+            raise BudgetExceeded(self.halted_reason)
+        remaining = self.config.timeout_seconds - (self.clock() - self.started)
+        if remaining <= 0:
             raise BudgetExceeded("TIME_BUDGET_EXCEEDED")
+        return remaining
+
+    def halt(self, reason: str) -> None:
+        self.halted_reason = self.halted_reason or reason
 
     def step(self) -> None:
         self.check_time()
