@@ -74,7 +74,8 @@ def runner(case, mode="success", on_finish=None, scenario="eligible_refund", con
         assert signals is not None
         if mode == "timeout":
             raise httpx.ReadTimeout("private provider diagnostic", request=request)
-        if len(evidence) < len(signals["query_hints"]) and mode != "forged":
+        target = 1 if mode == "incomplete" else len(signals["query_hints"])
+        if len(evidence) < target and mode != "forged":
             query = signals["query_hints"][len(evidence)]
             decision = dict(
                 action="search_policy", query=query, recommendation=None, citation_ids=[]
@@ -133,6 +134,16 @@ def test_forged_citation_fails_closed_without_stale_evidence(committed_assessmen
     result = asyncio.run(run_analysis(harness, case.ticket_id, factory))
     assert result.status == "escalated" and result.reason_code == "INVALID_CITATIONS"
     assert result.investigation is None and result.citations == () and len(calls) == 1
+
+
+def test_valid_citation_with_incomplete_policy_coverage_cannot_support_refund(
+    committed_assessment_case,
+):
+    case = committed_assessment_case
+    harness, factory, calls = runner(case, "incomplete")
+    result = asyncio.run(run_analysis(harness, case.ticket_id, factory))
+    assert result.status == "escalated" and result.reason_code == "POLICY_COVERAGE_INCOMPLETE"
+    assert result.citations == () and len(calls) == 2
 
 
 @pytest.mark.parametrize(

@@ -106,3 +106,17 @@ accuracy. Stage 2 still needs held-out agent evaluation, durable checkpoints, pr
 handoff/approval integration, complaint classification, ingestion and Langfuse spans.
 
 Sources and design decisions: [ADR 0018](decisions/0018-langchain-langgraph-baseline.md).
+
+## Hosted connectivity verification
+
+Verified 2026-12-03 with `support-evidence-agent-v2`: one synthetic shipping analysis
+returned `report_shipment`, `SHIPMENT_PROVIDER_OBSERVED` and one validated citation,
+using two model calls and 1161 reported tokens. Estimated cost metadata was 223 micro-USD,
+not an invoice. This used an isolated test schema, a fake shipping response and the real
+Groq endpoint; the schema was removed afterward. No payment operation was performed.
+This is a connectivity/protocol smoke, not held-out accuracy evaluation.
+
+Prompt v2 explicitly requests JSON decision records, leaving tool execution to LangChain.
+Groq rejected the earlier prompt after the model attempted native tool use. The schema
+and local safety checks remain unchanged; [Groq documents](https://console.groq.com/docs/structured-outputs)
+that structured outputs and native tool use are not supported together.

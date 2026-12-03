@@ -15,7 +15,7 @@ from app.harness.gateway import GroqGateway, ModelGatewayError
 from app.harness.runtime import RunBudget
 from app.schemas.model_io import GenerationRequest, ModelMessage
 
-PROMPT_VERSION = "support-evidence-agent-v1"
+PROMPT_VERSION = "support-evidence-agent-v2"
 
 
 class BoundedChatModel(BaseChatModel):
