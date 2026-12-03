@@ -17,10 +17,24 @@ def test_credentials_are_redacted(settings: Settings) -> None:
         langfuse_enabled=True,
         langfuse_public_key="public",
         langfuse_secret_key="secret-trace-key",
+        groq_api_key="secret-model-key",
     )
     for rendered in (repr(configured), configured.model_dump_json()):
         assert "secret-db-password" not in rendered
         assert "secret-trace-key" not in rendered
+        assert "secret-model-key" not in rendered
+    assert configured.groq_api_key.get_secret_value() == "secret-model-key"
+
+
+def test_configuration_error_does_not_render_provider_key(settings):
+    with pytest.raises(ValidationError) as error:
+        Settings(
+            _env_file=None,
+            database_url=settings.database_url,
+            auth0_domain="bad",
+            groq_api_key="secret-model-key",
+        )
+    assert "secret-model-key" not in str(error.value)
 
 
 def test_enabled_langfuse_requires_credentials(settings: Settings) -> None:

@@ -12,7 +12,7 @@ from sqlalchemy.exc import ArgumentError
 class Settings(BaseSettings):
     """Validate deployment configuration before serving requests; redact credentials."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     environment: Literal["development", "test"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     auth0_domain: str | None = None
     auth0_audience: str | None = None
     auth0_client_id: str | None = None
+    groq_api_key: SecretStr = SecretStr("")
+    groq_model: str = Field(default="openai/gpt-oss-20b", min_length=1, max_length=100)
     langfuse_enabled: bool = False
     langfuse_public_key: str = ""
     langfuse_secret_key: SecretStr = SecretStr("")
