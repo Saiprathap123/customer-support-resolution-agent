@@ -17,8 +17,9 @@ are implemented. Human approval requests, independent reviewer decisions and cur
 approval validation are implemented. Reserved, idempotent mock-provider refund execution,
 explicit reconciliation and bounded same-key retry are implemented. Verified ticket
 synchronization with provider verification is implemented, together with workflow trace
-correlation. Early Stage 2 now includes a read-only typed tool harness and run budgets;
-hosted generation, retrieval, LangGraph and SDK trace export follow.
+correlation. Early Stage 2 includes a read-only typed tool harness, run budgets and a
+bounded Groq structured-generation gateway with an explicit synthetic smoke command.
+Policy retrieval, LangGraph agents and SDK trace export follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -30,6 +31,10 @@ Shopify, MCP, real customer data and live financial operations. Real integration
 deployment follow prototype validation. The financial workflow uses no LLM. The isolated
 Stage 2 harness currently performs read tools only; hosted agents, RAG, LangGraph and
 OpenTelemetry instrumentation are not connected. No keys are needed for backend tests.
+
+Model gateway: `uv run --locked python -m scripts.smoke_model` previews offline;
+add `--live` for one bounded fictional request using your local Groq key. See the
+[gateway walkthrough](docs/model-gateway.md) for schemas, budget semantics and failures.
 
 The earlier untested implementation is preserved locally under ignored `.draft/initial-backend/`.
 It is excluded from version control and build artifacts; adoption requires review/tests.

@@ -77,3 +77,4 @@ jobs:
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -c "from app.main import create_app; assert callable(create_app)"
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m scripts.seed_data --preview > /dev/null
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m mock_services.seed_data > /dev/null
+          "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m scripts.smoke_model > /dev/null

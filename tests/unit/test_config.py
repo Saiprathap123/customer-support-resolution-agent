@@ -37,6 +37,20 @@ def test_configuration_error_does_not_render_provider_key(settings):
     assert "secret-model-key" not in str(error.value)
 
 
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"groq_timeout_seconds": 0},
+        {"groq_timeout_seconds": 31},
+        {"groq_input_cost_microusd_per_million": -1},
+        {"groq_output_cost_microusd_per_million": -1},
+    ],
+)
+def test_gateway_configuration_limits_are_validated(settings, values):
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_url=settings.database_url, **values)
+
+
 def test_enabled_langfuse_requires_credentials(settings: Settings) -> None:
     with pytest.raises(ValidationError, match="Langfuse credentials"):
         Settings(

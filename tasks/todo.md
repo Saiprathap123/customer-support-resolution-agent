@@ -24,7 +24,10 @@
 - [x] Early Stage 2 read-tool harness, injected identity and conservative run budgets.
 - [x] Transition full regression, focused static review and CI (379 tests;
       verified commit 69a7941, run 47044112252). Real keys remain local; no live inference yet.
-- [ ] Next batch: frozen evaluations, Groq gateway, policy retrieval, one LangGraph agent and tracing.
+- [x] Groq gateway with typed outputs, bounded async I/O, conservative usage/cost reservations.
+- [x] Offline preview and explicit one-call synthetic smoke; first live classification verified.
+- [ ] Gateway full regression, review, packaging and CI.
+- [ ] Next batch: frozen evaluations, policy retrieval, one LangGraph agent and tracing.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 
 ## Completed ticket API feature tasks

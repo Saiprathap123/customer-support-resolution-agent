@@ -293,3 +293,35 @@ def test_oversized_prompt_is_rejected_before_reserving_or_sending():
 def test_missing_or_unsafe_key_is_a_redacted_configuration_error(key):
     with pytest.raises(ModelGatewayError):
         GroqGateway(api_key=SecretStr(key))
+
+
+def test_prompt_and_model_text_are_not_exposed_by_repr_or_logs(caplog):
+    caplog.set_level("DEBUG")
+    request = GenerationRequest(
+        prompt_version="private-v1",
+        messages=(ModelMessage(role="user", content="private-prompt-text"),),
+    )
+    assert "private-prompt-text" not in repr(request)
+    assert "private-prompt-text" not in repr(request.messages[0])
+    data = response()
+    data["choices"][0]["message"]["content"] = '{"category":"private-generated-text"}'
+    result = run(lambda request: wire_response(data), payload=request)
+    for value in (repr(result), caplog.text):
+        assert "private-generated-text" not in value
+        assert "private-prompt-text" not in value
+        assert "test-provider-key" not in value
+
+
+def test_caller_cancellation_propagates_and_halts_the_run():
+    budget = RunBudget(AgentConfig())
+
+    async def handle(request):
+        task = asyncio.current_task()
+        assert task is not None
+        task.cancel()
+        await asyncio.sleep(0)
+        return wire_response(response())
+
+    with pytest.raises(asyncio.CancelledError):
+        run(handle, budget=budget)
+    assert budget.model_calls == 1 and budget.halted_reason == "MODEL_USAGE_UNCONFIRMED"

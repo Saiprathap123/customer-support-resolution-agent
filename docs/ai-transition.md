@@ -14,8 +14,9 @@ the existing services. A model cannot authenticate, approve or execute a refund.
   `app/observability/context.py` supplies an allowlisted context and run/session IDs.
   These IDs do not yet create hosted Langfuse traces. Existing runs are not backfilled.
 - `app/harness/runtime.py`: read-only typed tool dispatch with server-injected identity,
-  fresh authorization, allowlists and step/time/call/token/cost reservations. No hosted
-  model call, LangGraph graph or agent endpoint is connected yet.
+  fresh authorization, allowlists and step/time/call/token/cost reservations. No
+  LangGraph graph or agent endpoint is connected yet. The [model gateway](model-gateway.md)
+  now supports separately invoked, bounded hosted generation and a synthetic smoke test.
 
 ## Your hands-on task
 
@@ -23,8 +24,8 @@ the existing services. A model cannot authenticate, approve or execute a refund.
    Its current [limits](https://console.groq.com/docs/rate-limits) are per organization
    and model; availability is not an unlimited inference allowance.
 2. Put the key in ignored `.env` as `GROQ_API_KEY=your_key`. Never put a real key in the
-   tracked `.env.example`, documentation, source code or chat. The upcoming gateway
-   will read this setting; adding the key alone currently makes no live calls.
+   tracked `.env.example`, documentation, source code or chat. The gateway reads this
+   setting only when invoked; adding the key or starting the API makes no model calls.
 3. Create your own [Langfuse project](https://cloud.langfuse.com), then put its public
    and secret keys into the existing `.env` entries. Keep `LANGFUSE_ENABLED=false`
    until SDK export is wired and explicitly tested. Do not share the secret key.

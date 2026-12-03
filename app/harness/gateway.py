@@ -5,7 +5,8 @@ import json
 import math
 import re
 from hashlib import sha256
-from typing import TypeVar
+from types import TracebackType
+from typing import Self, TypeVar
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
@@ -38,10 +39,10 @@ class ModelGatewayError(Exception):
 class _Message(BaseModel):
     model_config = ConfigDict(extra="ignore")
     role: str
-    content: str | None
-    refusal: str | None = None
-    tool_calls: list[dict] | None = None
-    function_call: dict | None = None
+    content: str | None = Field(repr=False)
+    refusal: str | None = Field(default=None, repr=False)
+    tool_calls: list[dict] | None = Field(default=None, repr=False)
+    function_call: dict | None = Field(default=None, repr=False)
 
 
 class _Choice(BaseModel):
@@ -140,10 +141,15 @@ class GroqGateway:
             transport=transport or httpx.AsyncHTTPTransport(retries=0),
         )
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> Self:
         return self
 
-    async def __aexit__(self, *args):
+    async def __aexit__(
+        self,
+        kind: type[BaseException] | None,
+        value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
         await self.http.aclose()
 
     def _cost(self, input_tokens: int, output_tokens: int) -> int:
