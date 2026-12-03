@@ -1,4 +1,30 @@
-# Current plan: provider contracts, then deterministic eligibility/proposals
+# Current plan: finish the resolution path, then ship one traced agent
+
+2026-12-03: user requests faster progress toward AI, harness and observability and chooses
+a free hosted model endpoint. Work in coherent batches on the existing feature branch;
+keep tested commits and batch PRs. Financial enforcement remains deterministic.
+
+1. Complete the refund-to-ticket path: stable ticket-update intent, independent retry,
+   verified provider status and atomic workflow completion. No second payment write.
+2. Add deterministic workflow trace context/IDs and minimal Langfuse linkage. Keep
+   observability failures outside the financial transaction/audit authority boundary.
+3. Close remaining Stage 1 investigation/read-path gaps; verify one complete manual
+   refund resolution and recovery path through the APIs.
+4. Stage 2: frozen synthetic evaluation cases, scoped typed read/proposal tools, small
+   harness (allowlist, step/time/token budgets, validation and bounded safe retries),
+   versioned/effective-date policy retrieval, then one LangGraph agent and tracing.
+5. Live synthetic smoke test on the chosen free endpoint; tests/CI use recorded or fake
+   model responses. User creates the provider account/key locally. No real customer data.
+
+Defer UI polish, specialist agents, generic plugin frameworks, model routing/fallback
+systems, background workers and dashboards until the first agent path works. Do not
+drop ownership/approval checks, financial idempotency or evidence validation for speed.
+
+Acceptance for this batch: externally verified ticket resolution after confirmed refund,
+ticket failure/retry never issues another refund, run trace IDs are stable and redacted,
+tests pass and setup instructions identify the user's account work.
+
+## Earlier implementation plan (historical)
 
 Current commit group: implement ADR 0011 with exact synthetic-policy boundaries, pure
 typed eligibility, fresh scoped evidence, replayable run/proposal persistence, signed

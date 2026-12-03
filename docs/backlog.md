@@ -50,9 +50,9 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
       Deadline is 24 hours from request; proposal initiator/requester cannot self-review.
 - [x] Approved refund execution, durable reservation/idempotency, outcome accounting
       and separate audit evidence with explicit reconciliation/same-key retry APIs.
-- [ ] Provider-backed investigation, verified ticket synchronization and remaining
-      workflow progression; financial completion survives independent ticket-sync failure.
-- [ ] Logging, error handling and minimal Langfuse trace linking.
+- [x] Verified ticket synchronization and independent retry after confirmed financial success.
+- [x] Logging, error handling and minimal workflow/Langfuse trace-context linking.
+- [ ] Remaining provider-backed investigation/read paths feeding the first agent.
 - [ ] Unit and PostgreSQL integration tests, including duplicate/concurrent execution
       and provider failures; migration checks in CI.
 
@@ -65,7 +65,8 @@ LangGraph, MCP, Shopify, or OpenTelemetry in this stage.
 - [ ] Agree on model evaluation cases before selecting the model.
 - [ ] Versioned policy ingestion/retrieval with references and effective-date filtering.
 - [ ] Typed tools with injected identity and service-enforced authorization.
-- [ ] Small harness: allowlists, config, budgets, validation, safe retry limits.
+- [x] Read-only harness core: typed calls, injected identity, allowlists and run budgets.
+- [ ] Harness model gateway, structured final output, safe retry limits and trace export.
 - [ ] One agent baseline, LangGraph state/routing, persisted checkpoints.
 - [ ] Evidence-backed proposals and agent/tool/retrieval observations in Langfuse.
 - [ ] Add specialist agents only if evaluation supports them.

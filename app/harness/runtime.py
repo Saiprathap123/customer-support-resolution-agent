@@ -1,0 +1,132 @@
+"""Small read-tool runtime. It grants no financial authority and performs no model I/O."""
+
+from collections.abc import Callable
+from datetime import UTC, datetime
+from time import monotonic
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.auth.access import AccessDenied, OrderNotFound, OrderSummary, read_order
+from app.auth.tokens import Identity
+from app.schemas.eligibility import EligibilityResult, Evidence
+from app.services.assessments import preview_eligibility
+from app.services.tickets import TicketNotFound
+
+ToolName = Literal["read_order", "preview_refund_eligibility"]
+
+
+class AgentConfig(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    allowed_tools: frozenset[ToolName] = frozenset(("read_order", "preview_refund_eligibility"))
+    max_steps: int = Field(default=8, strict=True, ge=1, le=30)
+    max_model_calls: int = Field(default=3, strict=True, ge=1, le=10)
+    max_tokens: int = Field(default=6000, strict=True, ge=1, le=100000)
+    max_cost_microusd: int = Field(default=100000, strict=True, ge=0, le=1000000)
+    timeout_seconds: float = Field(default=30, gt=0, le=120, allow_inf_nan=False)
+
+
+class BudgetExceeded(Exception):
+    pass
+
+
+class ToolViolation(Exception):
+    def __init__(self, code: str) -> None:
+        self.code = code
+        super().__init__(code)
+
+
+class RunBudget:
+    def __init__(self, config: AgentConfig, *, clock: Callable[[], float] = monotonic) -> None:
+        self.config, self.clock, self.started = config, clock, clock()
+        self.steps = self.model_calls = self.reserved_tokens = self.reserved_cost_microusd = 0
+
+    def check_time(self) -> None:
+        if self.clock() - self.started >= self.config.timeout_seconds:
+            raise BudgetExceeded("TIME_BUDGET_EXCEEDED")
+
+    def step(self) -> None:
+        self.check_time()
+        if self.steps >= self.config.max_steps:
+            raise BudgetExceeded("STEP_BUDGET_EXCEEDED")
+        self.steps += 1
+
+    def reserve_model_call(self, *, max_tokens: int, max_cost_microusd: int) -> None:
+        if type(max_tokens) is not int or max_tokens < 1:
+            raise ValueError("Token reservation must be a positive integer")
+        if type(max_cost_microusd) is not int or max_cost_microusd < 0:
+            raise ValueError("Cost reservation must be a nonnegative integer")
+        self.check_time()
+        if self.model_calls >= self.config.max_model_calls:
+            raise BudgetExceeded("MODEL_CALL_BUDGET_EXCEEDED")
+        if self.reserved_tokens + max_tokens > self.config.max_tokens:
+            raise BudgetExceeded("TOKEN_BUDGET_EXCEEDED")
+        if self.reserved_cost_microusd + max_cost_microusd > self.config.max_cost_microusd:
+            raise BudgetExceeded("COST_BUDGET_EXCEEDED")
+        self.step()
+        # Conservative reservation is not refunded if usage is absent or a response is lost.
+        self.model_calls += 1
+        self.reserved_tokens += max_tokens
+        self.reserved_cost_microusd += max_cost_microusd
+
+
+class OrderArguments(Evidence):
+    order_id: UUID
+
+
+class EligibilityArguments(Evidence):
+    ticket_id: UUID
+
+
+class OrderCall(Evidence):
+    name: Literal["read_order"]
+    arguments: OrderArguments
+
+
+class EligibilityCall(Evidence):
+    name: Literal["preview_refund_eligibility"]
+    arguments: EligibilityArguments
+
+
+ToolCall = Annotated[OrderCall | EligibilityCall, Field(discriminator="name")]
+TOOL_CALL_SCHEMA = TypeAdapter(ToolCall)
+
+
+class AgentHarness:
+    def __init__(
+        self, config: AgentConfig, identity: Identity, session_factory: Callable[[], Session]
+    ) -> None:
+        self.config, self.identity, self.session_factory = config, identity, session_factory
+        self.budget = RunBudget(config)
+
+    def run_tool(self, raw_call: object) -> OrderSummary | EligibilityResult:
+        self.budget.step()  # Denied/malformed attempts also consume a step.
+        if not isinstance(raw_call, dict):
+            raise ToolViolation("INVALID_TOOL_ARGUMENTS")
+        name = raw_call.get("name")
+        if not isinstance(name, str) or name not in self.config.allowed_tools:
+            raise ToolViolation("TOOL_NOT_ALLOWED")
+        try:
+            call = TOOL_CALL_SCHEMA.validate_python(raw_call)
+        except ValidationError:
+            raise ToolViolation("INVALID_TOOL_ARGUMENTS") from None
+        try:
+            # Identity is injected by the server. Each tool opens/closes its own DB phase.
+            with self.session_factory() as db:
+                if isinstance(call, OrderCall):
+                    result = read_order(db, self.identity, call.arguments.order_id)
+                else:
+                    result = preview_eligibility(
+                        db, self.identity, call.arguments.ticket_id, now=datetime.now(UTC)
+                    )
+        except AccessDenied:
+            raise ToolViolation("ACCESS_DENIED") from None
+        except (OrderNotFound, TicketNotFound):
+            raise ToolViolation("RESOURCE_NOT_FOUND") from None
+        except SQLAlchemyError:
+            raise ToolViolation("TOOL_UNAVAILABLE") from None
+        self.budget.check_time()
+        return result

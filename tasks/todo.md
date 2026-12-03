@@ -19,7 +19,11 @@
 - [x] Scoped execution/inspection/reconciliation/retry APIs and manual walkthrough.
 - [x] Refund full regression/build, independent service review and branch CI (360 tests;
       verified commit 51cb24c, run 46903455002). No refund-only PR opened.
-- [ ] Next commit group: verified ticket synchronization, independent retry and case completion.
+- [x] Verified ticket synchronization, independent retry and case completion.
+- [x] Stable redacted workflow trace context and scoped trace-ID inspection.
+- [x] Early Stage 2 read-tool harness, injected identity and conservative run budgets.
+- [ ] Transition batch full regression, focused review and branch CI.
+- [ ] Next batch: frozen evaluations, Groq gateway, policy retrieval, one LangGraph agent and tracing.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 
 ## Completed ticket API feature tasks

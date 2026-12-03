@@ -16,7 +16,9 @@ Deterministic refund eligibility and replayable assessments with immutable propo
 are implemented. Human approval requests, independent reviewer decisions and current
 approval validation are implemented. Reserved, idempotent mock-provider refund execution,
 explicit reconciliation and bounded same-key retry are implemented. Verified ticket
-synchronization and the remaining investigation/trace foundation follow.
+synchronization with provider verification is implemented, together with workflow trace
+correlation. Early Stage 2 now includes a read-only typed tool harness and run budgets;
+hosted generation, retrieval, LangGraph and SDK trace export follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -25,8 +27,9 @@ The main interface will be a support-team console with a small customer form.
 
 Exclude complex partial returns, chargebacks, fraud adjudication, voice/WhatsApp,
 Shopify, MCP, real customer data and live financial operations. Real integrations and
-deployment follow prototype validation. Stage 1 has no LLM, RAG, LangGraph, harness or
-OpenTelemetry instrumentation. No external provider keys are needed for the foundation.
+deployment follow prototype validation. The financial workflow uses no LLM. The isolated
+Stage 2 harness currently performs read tools only; hosted agents, RAG, LangGraph and
+OpenTelemetry instrumentation are not connected. No keys are needed for backend tests.
 
 The earlier untested implementation is preserved locally under ignored `.draft/initial-backend/`.
 It is excluded from version control and build artifacts; adoption requires review/tests.
@@ -99,11 +102,15 @@ API documentation: <http://127.0.0.1:8000/docs>.
   to look up the original key, or `/retry` to explicitly request lookup-first, same-key
   redispatch with fresh authorization. Unconfirmed operations return 202 and retain funds.
   See the [refund recovery exercise](docs/refund-execution-walkthrough.md).
+- `POST /refund-operations/{id}/sync-ticket`: independently update and verify the
+  external ticket after confirmed refund success, then complete the case. Failed sync
+  returns 202 and can be retried without repeating payment. See the
+  [AI transition and account setup](docs/ai-transition.md).
 
 Stop PostgreSQL with `docker compose stop postgres`; data is retained in its named volume.
 
 Configuration comes from environment variables and `.env`. Database and Langfuse secrets
-are redacted in settings representations. Langfuse variables are reserved configuration;
+are redacted in settings representations. Langfuse credentials remain export configuration;
 trace export comes in a later Stage 1 feature. Request logs include generated request
 IDs, HTTP method, status and timing, not request bodies or authorization headers.
 The application disables Uvicorn access logging to avoid recording OAuth callback

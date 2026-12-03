@@ -1,0 +1,46 @@
+# First AI milestone and your account setup
+
+The first AI path will investigate a synthetic support case, retrieve effective policy
+passages, and produce a typed proposal with citations. Financial decisions remain in
+the existing services. A model cannot authenticate, approve or execute a refund.
+
+## Implemented now
+
+- POST `/refund-operations/{id}/sync-ticket` after provider-confirmed refund success.
+  It verifies the external ticket before completing the workflow. A timeout or mismatched
+  provider state returns 202 with failed sync; repeat the same endpoint to recover.
+  Customer/support write access is required; the payment is never repeated.
+- Stable `langfuse_trace_id` on newly assessed runs, exposed by workflow inspection.
+  `app/observability/context.py` supplies an allowlisted context and run/session IDs.
+  These IDs do not yet create hosted Langfuse traces. Existing runs are not backfilled.
+- `app/harness/runtime.py`: read-only typed tool dispatch with server-injected identity,
+  fresh authorization, allowlists and step/time/call/token/cost reservations. No hosted
+  model call, LangGraph graph or agent endpoint is connected yet.
+
+## Your hands-on task
+
+1. Create a [Groq account and API key](https://console.groq.com/keys). Use the free plan.
+   Its current [limits](https://console.groq.com/docs/rate-limits) are per organization
+   and model; availability is not an unlimited inference allowance.
+2. Put the key in ignored `.env` as `GROQ_API_KEY=your_key`. Never put a real key in the
+   tracked `.env.example`, documentation, source code or chat. The upcoming gateway
+   will read this setting; adding the key alone currently makes no live calls.
+3. Create your own [Langfuse project](https://cloud.langfuse.com), then put its public
+   and secret keys into the existing `.env` entries. Keep `LANGFUSE_ENABLED=false`
+   until SDK export is wired and explicitly tested. Do not share the secret key.
+
+No paid fallback will be enabled. Groq supports an [OpenAI-compatible endpoint](https://console.groq.com/docs/openai).
+The initial configurable model candidate, `openai/gpt-oss-20b`, supports [strict structured outputs](https://console.groq.com/docs/structured-outputs).
+It still needs our held-out evaluation; schema compliance does not prove business correctness.
+
+## Next build batch
+
+Freeze synthetic evaluation cases, add the bounded model gateway, implement effective-date
+policy retrieval and typed tools, then connect one LangGraph agent and Langfuse observations.
+Tests use fake/recorded model responses; a separately invoked synthetic smoke test will
+verify the hosted endpoint once your local key is ready. Shipping/order investigation
+read paths will feed that same agent; no specialist-agent framework or UI polish first.
+
+Backend completion exercise: after a succeeded refund, call its `/sync-ticket` endpoint,
+inspect `/tickets/{id}` for resolved/succeeded and `/workflow-runs/{id}` for completed
+plus its stable trace ID. Ticket updates remain separate from financial accounting.
