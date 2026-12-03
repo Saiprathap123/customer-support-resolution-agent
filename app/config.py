@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     auth0_domain: str | None = None
     auth0_audience: str | None = None
     auth0_client_id: str | None = None
+    agent_enabled: bool = False
     groq_api_key: SecretStr = SecretStr("")
     groq_model: str = Field(default="openai/gpt-oss-20b", min_length=1, max_length=100)
     groq_timeout_seconds: float = Field(default=10, gt=0, le=30, allow_inf_nan=False)

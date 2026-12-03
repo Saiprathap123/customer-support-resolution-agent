@@ -6,6 +6,10 @@ the existing services. A model cannot authenticate, approve or execute a refund.
 
 ## Implemented now
 
+- [First LangChain + LangGraph analysis path](first-agent.md): bounded evidence-selection
+  agent, shared gateway/harness budget, opt-in API and final snapshot/citation validation.
+  Advisory only; no proposal creation or durable graph checkpoints yet.
+
 - POST `/refund-operations/{id}/sync-ticket` after provider-confirmed refund success.
   It verifies the external ticket before completing the workflow. A timeout or mismatched
   provider state returns 202 with failed sync; repeat the same endpoint to recover.
@@ -14,9 +18,9 @@ the existing services. A model cannot authenticate, approve or execute a refund.
   `app/observability/context.py` supplies an allowlisted context and run/session IDs.
   These IDs do not yet create hosted Langfuse traces. Existing runs are not backfilled.
 - `app/harness/runtime.py`: read-only typed tool dispatch with server-injected identity,
-  fresh authorization, allowlists and step/time/call/token/cost reservations. No
-  LangGraph graph or agent endpoint is connected yet. The [model gateway](model-gateway.md)
-  now supports separately invoked, bounded hosted generation and a synthetic smoke test.
+  fresh authorization, allowlists and step/time/call/token/cost reservations.
+  Financial execution tools remain excluded. The [model gateway](model-gateway.md)
+  supports bounded hosted generation and a separately invoked synthetic smoke test.
 - [Policy retrieval](policy-retrieval.md): ticket-scoped English full-text search,
   effective-date selection, whole passages and content-bound citations; exposed through
   FastAPI and the read-only harness. This makes no hosted calls. Operator ingestion and
@@ -43,11 +47,11 @@ It still needs our held-out evaluation; schema compliance does not prove busines
 
 ## Next build batch
 
-Connect one LangGraph baseline using the tested gateway, investigation and retrieval
-tools, with evaluated query building and evidence selection. The raw-question retrieval
-baseline is 2/8, so direct complaint search is not sufficient. Add Langfuse observations
-and operator policy ingestion as remaining Stage 2 work. Seeded policies support the
-first agent experiment; this does not complete the ingestion requirement.
+Add durable checkpoints, deterministic proposal handoff, Langfuse observations and operator
+policy ingestion to the first LangChain/LangGraph path. Category-specific keyword hints
+cover the frozen evidence labels, but raw-question retrieval remains 2/8; held-out live
+agent evaluation and complaint classification are still required. The seeded policy
+experiment does not complete ingestion or production deployment readiness.
 Tests use fake/recorded model responses; a separately invoked synthetic smoke test will
 verify the hosted endpoint once your local key is ready. Shipping/order investigation
 read paths will feed that same agent; no specialist-agent framework or UI polish first.

@@ -35,7 +35,8 @@ tools. Only the deterministic execution service performs approved financial writ
 | Persistence | PostgreSQL, SQLAlchemy, Alembic | Transaction controls, relational constraints, reproducible schema; Stage 1 |
 | Development | uv, pytest, Ruff, Docker Compose | Locked dependencies, tests, formatting and local services; foundation |
 | Interface | React and TypeScript | Proposed support console; choose details when UI work starts |
-| Agent workflow | LangGraph | Persisted agent state and routing; Stage 2 |
+| Agent workflow | LangGraph | State and routing; first advisory workflow implemented, durable checkpoints pending |
+| Agent loop | LangChain create_agent | User-selected framework, bounded JSON gateway adapter and read tool; ADR 0018 |
 | Agent controls | Small application-specific harness | Tool allowlists, injected identity, validation and budgets; Stage 2 |
 | Retrieval | Versioned policies in PostgreSQL; optional pgvector | Add retrieval in Stage 2; no separate vector database initially |
 | Model calls | One evaluated provider/model, optional development gateway | FreeLLMAPI only for synthetic experiments; no routing dependency in Stage 1 |

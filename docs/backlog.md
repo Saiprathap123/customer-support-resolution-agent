@@ -78,7 +78,8 @@ LangGraph, MCP, Shopify, or OpenTelemetry in this stage.
 - [x] Read-only harness core: typed calls, injected identity, allowlists and run budgets.
 - [x] Bounded hosted model gateway and synthetic smoke test; no automatic retries/fallback.
 - [ ] Structured agent final output and trace export.
-- [ ] One agent baseline, LangGraph state/routing, persisted checkpoints.
+- [x] LangChain evidence-selection baseline inside LangGraph state/routing; advisory only.
+- [ ] Persistent graph checkpoints and deterministic proposal handoff.
 - [ ] Evidence-backed proposals and agent/tool/retrieval observations in Langfuse.
 - [ ] Add specialist agents only if evaluation supports them.
 

@@ -20,7 +20,8 @@ synchronization with provider verification is implemented, together with workflo
 correlation. Early Stage 2 includes a read-only typed tool harness, run budgets and a
 bounded Groq structured-generation gateway with an explicit synthetic smoke command.
 Scoped PostgreSQL policy retrieval with effective dates and content-bound citations is
-implemented. LangGraph agents and SDK trace export follow.
+implemented. A bounded LangChain agent now runs inside LangGraph for advisory analysis;
+durable graph checkpoints and SDK trace export follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -30,8 +31,8 @@ The main interface will be a support-team console with a small customer form.
 Exclude complex partial returns, chargebacks, fraud adjudication, voice/WhatsApp,
 Shopify, MCP, real customer data and live financial operations. Real integrations and
 deployment follow prototype validation. The financial workflow uses no LLM. The isolated
-Stage 2 harness currently performs read tools only; hosted generation, LangGraph and
-OpenTelemetry instrumentation are not connected. No keys are needed for backend tests.
+Stage 2 agent performs read tools and advisory analysis only; hosted execution is opt-in.
+OpenTelemetry instrumentation is not connected. No keys are needed for backend tests.
 
 Model gateway: `uv run --locked python -m scripts.smoke_model` previews offline;
 add `--live` for one bounded fictional request using your local Groq key. See the
@@ -42,6 +43,9 @@ The [retrieval evaluation](docs/retrieval-evaluation.md) measures accuracy and c
 12/12 keyword cases and 2/8 natural questions pass on the frozen synthetic baseline.
 Case evidence: `GET /tickets/{id}/investigation` returns recorded facts and a separate
 shipping-provider observation. See the [investigation walkthrough](docs/case-investigation.md).
+The first [LangChain + LangGraph analysis path](docs/first-agent.md) now uses those tools
+for validated advisory recommendations. Hosted execution is opt-in (`AGENT_ENABLED=false`
+by default); durable graph resume and hosted trace export remain pending.
 
 The earlier untested implementation is preserved locally under ignored `.draft/initial-backend/`.
 It is excluded from version control and build artifacts; adoption requires review/tests.
@@ -51,7 +55,8 @@ It is excluded from version control and build artifacts; adoption requires revie
 FastAPI validates requests; deterministic services will enforce ownership, business
 rules and execution. PostgreSQL will store business facts, approvals, refund operations
 and audit events. Provider adapters use mocks. PostgreSQL lexical retrieval supplies
-policy evidence; upcoming LangGraph model assistance cannot replace financial enforcement.
+policy evidence. LangChain handles the bounded model/tool loop inside LangGraph;
+deterministic services retain financial enforcement.
 
 Amounts use integer minor units. The agreed synthetic policy is full-order INR refunds,
 return requested within 30 days of delivery, received and inspection passed, a INR 10,000

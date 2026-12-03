@@ -1,6 +1,16 @@
 # Current plan: finish the resolution path, then ship one traced agent
 
-## Active slice: case investigation (2026-12-03)
+## Active slice: first LangChain/LangGraph analysis path (2026-12-03)
+
+User explicitly selects both frameworks and requests faster development. Follow ADR 0018:
+LangGraph coordinates a LangChain create_agent loop over the existing bounded gateway
+and scoped read tools. Implement an opt-in analysis API, explicit synthetic-text export
+boundary, shared budgets and final repeatable-read validation. Verify real framework
+integration with fake HTTP responses, query-hint coverage and adversarial cases; run full
+CI, review, commit/push without another small PR. This advisory slice does not complete
+durable checkpoints, approval handoff or hosted trace export.
+
+## Completed slice: case investigation (2026-12-03)
 
 Implement ADR 0017: scoped single-statement recorded facts, separate mock shipping GET
 outside DB transactions, fresh authorization/snapshot after HTTP, typed uncertainty and
