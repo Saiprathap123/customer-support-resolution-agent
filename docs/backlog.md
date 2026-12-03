@@ -2,6 +2,9 @@
 
 ## Collaboration
 
+Keep user-supplied research in [repository references](repository-references.md), with
+its relevance and adoption status recorded separately from implemented features.
+
 Before each meaningful milestone, explain what is being built, why it matters, how it
 will work, alternatives/tradeoffs, and the evidence required to call it complete. Invite
 the user's research and feedback. Execute routine details within agreed scope; discuss
