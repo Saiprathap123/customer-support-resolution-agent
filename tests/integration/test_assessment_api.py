@@ -36,6 +36,7 @@ def test_preview_is_read_only_and_post_is_replayable(assessment_client, db):
     replay = client.post(f"/tickets/{case.ticket_id}/assessments", json=payload)
     assert first.status_code == 201 and replay.status_code == 200
     assert first.json() == replay.json()
+    assert len(first.json()["langfuse_trace_id"]) == 32
     assert first.headers["cache-control"] == "no-store"
     assert client.get(first.headers["location"]).json() == first.json()
     proposal = first.json()["proposal"]

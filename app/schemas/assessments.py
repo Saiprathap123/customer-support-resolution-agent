@@ -56,3 +56,4 @@ class AssessmentView(Evidence):
     assessed_at: Timestamp
     result: EligibilityResult
     proposal: ProposalView | None
+    langfuse_trace_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")] | None = None

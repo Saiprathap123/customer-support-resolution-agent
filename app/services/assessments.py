@@ -19,6 +19,7 @@ from app.db.models import (
     Ticket,
     WorkflowRun,
 )
+from app.observability.context import workflow_trace
 from app.schemas.assessments import (
     AssessmentOutput,
     AssessmentRequest,
@@ -111,6 +112,7 @@ def _view(db: Session, run: WorkflowRun) -> AssessmentView:
             assessed_at=run.started_at,
             result=output.eligibility,
             proposal=proposal_view(proposal) if proposal else None,
+            langfuse_trace_id=run.langfuse_trace_id,
         )
     except (ValidationError, TypeError, ValueError):
         raise AssessmentFormatError() from None
@@ -186,6 +188,7 @@ def assess_ticket(
         tenant_id=access.tenant_id,
         ticket_id=ticket.id,
         order_id=order.id,
+        langfuse_trace_id=workflow_trace(run_id, access.tenant_id, ticket.id).trace_id,
         status=status,
         started_at=now,
         completed_at=now if status == RunStatus.COMPLETED else None,
