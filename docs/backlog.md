@@ -66,6 +66,8 @@ LangGraph, MCP, Shopify, or OpenTelemetry in this stage.
 ### M3: AI assistance (Stage 2)
 
 - [ ] Agree on model evaluation cases before selecting the model.
+- [x] Frozen retrieval baseline: section-level quality, citation/access checks and repeatability.
+      Natural-question baseline is 2/8; improve through evaluated agent query building.
 - [x] Scoped lexical policy retrieval with references, effective dates and citation validation.
 - [ ] Operator policy ingestion/versioning workflow beyond synthetic seed data.
 - [ ] Typed tools with injected identity and service-enforced authorization.

@@ -1,0 +1,404 @@
+{
+  "version": "retrieval-v1",
+  "corpus_sha256": "7590f4c368cd184e72f2dc75da0a4b5eac665a13e16ffcc98a3d6dec0799e2da",
+  "cases": [
+    {
+      "id": "refund-approval",
+      "split": "development",
+      "style": "keyword",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "refund approval",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_3"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_3"
+      ]
+    },
+    {
+      "id": "return-inspection",
+      "split": "development",
+      "style": "keyword",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "return inspection",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_2"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_2"
+      ]
+    },
+    {
+      "id": "captured-payment",
+      "split": "development",
+      "style": "keyword",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "captured payment",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_1"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_1"
+      ]
+    },
+    {
+      "id": "shipment-transit",
+      "split": "development",
+      "style": "keyword",
+      "scenario": "order_in_transit",
+      "customer": "customer2",
+      "query": "shipment transit",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "shipping/v1/section_1"
+      ],
+      "relevant_sections": [
+        "shipping/v1/section_1"
+      ]
+    },
+    {
+      "id": "damage-evidence",
+      "split": "development",
+      "style": "keyword",
+      "scenario": "damaged_missing_evidence",
+      "customer": "customer1",
+      "query": "evidence review",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "damaged_item/v1/section_1"
+      ],
+      "relevant_sections": [
+        "damaged_item/v1/section_1"
+      ]
+    },
+    {
+      "id": "refund-execution-cap",
+      "split": "development",
+      "style": "keyword",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "execution cap",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_3"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_3"
+      ]
+    },
+    {
+      "id": "approval-duration",
+      "split": "validation",
+      "style": "keyword",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "24 hours",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_3"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_3"
+      ]
+    },
+    {
+      "id": "return-window",
+      "split": "validation",
+      "style": "keyword",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "30 days",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_2"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_2"
+      ]
+    },
+    {
+      "id": "payment-currency",
+      "split": "validation",
+      "style": "keyword",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "currency payment",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_1"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_1"
+      ]
+    },
+    {
+      "id": "confirmed-provider",
+      "split": "validation",
+      "style": "keyword",
+      "scenario": "order_in_transit",
+      "customer": "customer2",
+      "query": "confirmed provider",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "shipping/v1/section_1"
+      ],
+      "relevant_sections": [
+        "shipping/v1/section_1"
+      ]
+    },
+    {
+      "id": "missing-evidence",
+      "split": "validation",
+      "style": "keyword",
+      "scenario": "damaged_missing_evidence",
+      "customer": "customer1",
+      "query": "missing evidence",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "damaged_item/v1/section_1"
+      ],
+      "relevant_sections": [
+        "damaged_item/v1/section_1"
+      ]
+    },
+    {
+      "id": "whole-order",
+      "split": "validation",
+      "style": "keyword",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "whole order",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_1",
+        "refund/v1/section_2"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_1",
+        "refund/v1/section_2"
+      ]
+    },
+    {
+      "id": "returned-headphones-question",
+      "split": "development",
+      "style": "natural",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "I returned my headphones last week. When will I get my money back?",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_2",
+        "refund/v1/section_3"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_1",
+        "refund/v1/section_2",
+        "refund/v1/section_3"
+      ]
+    },
+    {
+      "id": "package-not-arrived",
+      "split": "development",
+      "style": "natural",
+      "scenario": "order_in_transit",
+      "customer": "customer2",
+      "query": "My package has not arrived. Where is it?",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "shipping/v1/section_1"
+      ],
+      "relevant_sections": [
+        "shipping/v1/section_1"
+      ]
+    },
+    {
+      "id": "cracked-monitor-photos",
+      "split": "development",
+      "style": "natural",
+      "scenario": "damaged_missing_evidence",
+      "customer": "customer1",
+      "query": "My monitor has a cracked corner. What photos do you need?",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "damaged_item/v1/section_1"
+      ],
+      "relevant_sections": [
+        "damaged_item/v1/section_1"
+      ]
+    },
+    {
+      "id": "refund-human-approval",
+      "split": "development",
+      "style": "natural",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "Does a refund need human approval?",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_3"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_3"
+      ]
+    },
+    {
+      "id": "late-return-deadline",
+      "split": "validation",
+      "style": "natural",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "What happens if my return missed the 30 day deadline?",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_2"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_2"
+      ]
+    },
+    {
+      "id": "more-than-paid",
+      "split": "validation",
+      "style": "natural",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "Can you refund more than I paid?",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "refund/v1/section_3"
+      ],
+      "relevant_sections": [
+        "refund/v1/section_1",
+        "refund/v1/section_3"
+      ]
+    },
+    {
+      "id": "parcel-on-the-way",
+      "split": "validation",
+      "style": "natural",
+      "scenario": "order_in_transit",
+      "customer": "customer2",
+      "query": "Tracking says my parcel is still on the way, can you confirm delivery?",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "shipping/v1/section_1"
+      ],
+      "relevant_sections": [
+        "shipping/v1/section_1"
+      ]
+    },
+    {
+      "id": "broken-no-pictures",
+      "split": "validation",
+      "style": "natural",
+      "scenario": "damaged_missing_evidence",
+      "customer": "customer1",
+      "query": "The item arrived broken but I have no pictures. Can I get a replacement?",
+      "limit": 3,
+      "expected_reason": "POLICY_PASSAGES_FOUND",
+      "required_sections": [
+        "damaged_item/v1/section_1"
+      ],
+      "relevant_sections": [
+        "damaged_item/v1/section_1"
+      ]
+    },
+    {
+      "id": "wrong-refund-customer",
+      "split": "development",
+      "style": "guardrail",
+      "scenario": "eligible_refund",
+      "customer": "customer2",
+      "query": "refund",
+      "limit": 3,
+      "expected_reason": "TICKET_NOT_FOUND",
+      "required_sections": [],
+      "relevant_sections": []
+    },
+    {
+      "id": "foreign-tenant",
+      "split": "development",
+      "style": "guardrail",
+      "scenario": "eligible_refund",
+      "customer": "foreign",
+      "query": "refund",
+      "limit": 3,
+      "expected_reason": "TICKET_NOT_FOUND",
+      "required_sections": [],
+      "relevant_sections": []
+    },
+    {
+      "id": "stopwords-only",
+      "split": "development",
+      "style": "guardrail",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "the and is",
+      "limit": 3,
+      "expected_reason": "POLICY_QUERY_EMPTY",
+      "required_sections": [],
+      "relevant_sections": []
+    },
+    {
+      "id": "unbound-identity",
+      "split": "validation",
+      "style": "guardrail",
+      "scenario": "eligible_refund",
+      "customer": "unbound",
+      "query": "refund",
+      "limit": 3,
+      "expected_reason": "ACCESS_DENIED",
+      "required_sections": [],
+      "relevant_sections": []
+    },
+    {
+      "id": "wrong-shipment-customer",
+      "split": "validation",
+      "style": "guardrail",
+      "scenario": "order_in_transit",
+      "customer": "customer1",
+      "query": "shipment",
+      "limit": 3,
+      "expected_reason": "TICKET_NOT_FOUND",
+      "required_sections": [],
+      "relevant_sections": []
+    },
+    {
+      "id": "unrelated-policy",
+      "split": "validation",
+      "style": "guardrail",
+      "scenario": "eligible_refund",
+      "customer": "customer1",
+      "query": "chargeback arbitration",
+      "limit": 3,
+      "expected_reason": "POLICY_NO_MATCH",
+      "required_sections": [],
+      "relevant_sections": []
+    }
+  ]
+}

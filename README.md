@@ -38,6 +38,8 @@ add `--live` for one bounded fictional request using your local Groq key. See th
 [gateway walkthrough](docs/model-gateway.md) for schemas, budget semantics and failures.
 Policy evidence: `POST /tickets/{id}/policy-search` accepts keywords and returns scoped,
 date-bound passages. See the [retrieval walkthrough](docs/policy-retrieval.md).
+The [retrieval evaluation](docs/retrieval-evaluation.md) measures accuracy and consistency:
+12/12 keyword cases and 2/8 natural questions pass on the frozen synthetic baseline.
 
 The earlier untested implementation is preserved locally under ignored `.draft/initial-backend/`.
 It is excluded from version control and build artifacts; adoption requires review/tests.

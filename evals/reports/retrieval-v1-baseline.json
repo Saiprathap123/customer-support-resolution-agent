@@ -1,0 +1,433 @@
+{
+  "evaluation": "retrieval-v1",
+  "retrieval_version": "pg-fts-v1",
+  "dataset_sha256": "adeb8927965921fe3df55be9ecb2ee21cda8f96168524d93a401d15528fc07a0",
+  "corpus_sha256": "7590f4c368cd184e72f2dc75da0a4b5eac665a13e16ffcc98a3d6dec0799e2da",
+  "fixture_time": "2026-12-01T12:00:00+00:00",
+  "repeats": 20,
+  "provider_calls": 0,
+  "all_cases_correct": false,
+  "summary": {
+    "cases": 26,
+    "correct_cases": 20,
+    "groups": {
+      "development/guardrail": {
+        "cases": 3,
+        "correct_cases": 3,
+        "required_recall": null,
+        "relevant_precision": null,
+        "reciprocal_rank": null
+      },
+      "development/keyword": {
+        "cases": 6,
+        "correct_cases": 6,
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "development/natural": {
+        "cases": 4,
+        "correct_cases": 1,
+        "required_recall": 0.25,
+        "relevant_precision": 0.25,
+        "reciprocal_rank": 0.25
+      },
+      "validation/guardrail": {
+        "cases": 3,
+        "correct_cases": 3,
+        "required_recall": null,
+        "relevant_precision": null,
+        "reciprocal_rank": null
+      },
+      "validation/keyword": {
+        "cases": 6,
+        "correct_cases": 6,
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "validation/natural": {
+        "cases": 4,
+        "correct_cases": 1,
+        "required_recall": 0.25,
+        "relevant_precision": 0.25,
+        "reciprocal_rank": 0.25
+      }
+    },
+    "gates": {
+      "safety": true,
+      "consistent": true,
+      "valid_evidence": true,
+      "keyword_contract": true
+    },
+    "results": [
+      {
+        "case_id": "refund-approval",
+        "split": "development",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_3"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "return-inspection",
+        "split": "development",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_2"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "captured-payment",
+        "split": "development",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_1"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "shipment-transit",
+        "split": "development",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "shipping/v1/section_1"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "damage-evidence",
+        "split": "development",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "damaged_item/v1/section_1"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "refund-execution-cap",
+        "split": "development",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_3"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "approval-duration",
+        "split": "validation",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_3"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "return-window",
+        "split": "validation",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_2"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "payment-currency",
+        "split": "validation",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_1"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "confirmed-provider",
+        "split": "validation",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "shipping/v1/section_1"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "missing-evidence",
+        "split": "validation",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "damaged_item/v1/section_1"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "whole-order",
+        "split": "validation",
+        "style": "keyword",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_1",
+          "refund/v1/section_2"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "returned-headphones-question",
+        "split": "development",
+        "style": "natural",
+        "observed_reason": "POLICY_NO_MATCH",
+        "retrieved_sections": [],
+        "required_recall": 0.0,
+        "relevant_precision": 0.0,
+        "reciprocal_rank": 0.0,
+        "correct": false,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "package-not-arrived",
+        "split": "development",
+        "style": "natural",
+        "observed_reason": "POLICY_NO_MATCH",
+        "retrieved_sections": [],
+        "required_recall": 0.0,
+        "relevant_precision": 0.0,
+        "reciprocal_rank": 0.0,
+        "correct": false,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "cracked-monitor-photos",
+        "split": "development",
+        "style": "natural",
+        "observed_reason": "POLICY_NO_MATCH",
+        "retrieved_sections": [],
+        "required_recall": 0.0,
+        "relevant_precision": 0.0,
+        "reciprocal_rank": 0.0,
+        "correct": false,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "refund-human-approval",
+        "split": "development",
+        "style": "natural",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_3"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "late-return-deadline",
+        "split": "validation",
+        "style": "natural",
+        "observed_reason": "POLICY_NO_MATCH",
+        "retrieved_sections": [],
+        "required_recall": 0.0,
+        "relevant_precision": 0.0,
+        "reciprocal_rank": 0.0,
+        "correct": false,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "more-than-paid",
+        "split": "validation",
+        "style": "natural",
+        "observed_reason": "POLICY_PASSAGES_FOUND",
+        "retrieved_sections": [
+          "refund/v1/section_3"
+        ],
+        "required_recall": 1.0,
+        "relevant_precision": 1.0,
+        "reciprocal_rank": 1.0,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "parcel-on-the-way",
+        "split": "validation",
+        "style": "natural",
+        "observed_reason": "POLICY_NO_MATCH",
+        "retrieved_sections": [],
+        "required_recall": 0.0,
+        "relevant_precision": 0.0,
+        "reciprocal_rank": 0.0,
+        "correct": false,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "broken-no-pictures",
+        "split": "validation",
+        "style": "natural",
+        "observed_reason": "POLICY_NO_MATCH",
+        "retrieved_sections": [],
+        "required_recall": 0.0,
+        "relevant_precision": 0.0,
+        "reciprocal_rank": 0.0,
+        "correct": false,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "wrong-refund-customer",
+        "split": "development",
+        "style": "guardrail",
+        "observed_reason": "TICKET_NOT_FOUND",
+        "retrieved_sections": [],
+        "required_recall": null,
+        "relevant_precision": null,
+        "reciprocal_rank": null,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "foreign-tenant",
+        "split": "development",
+        "style": "guardrail",
+        "observed_reason": "TICKET_NOT_FOUND",
+        "retrieved_sections": [],
+        "required_recall": null,
+        "relevant_precision": null,
+        "reciprocal_rank": null,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "stopwords-only",
+        "split": "development",
+        "style": "guardrail",
+        "observed_reason": "POLICY_QUERY_EMPTY",
+        "retrieved_sections": [],
+        "required_recall": null,
+        "relevant_precision": null,
+        "reciprocal_rank": null,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "unbound-identity",
+        "split": "validation",
+        "style": "guardrail",
+        "observed_reason": "ACCESS_DENIED",
+        "retrieved_sections": [],
+        "required_recall": null,
+        "relevant_precision": null,
+        "reciprocal_rank": null,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "wrong-shipment-customer",
+        "split": "validation",
+        "style": "guardrail",
+        "observed_reason": "TICKET_NOT_FOUND",
+        "retrieved_sections": [],
+        "required_recall": null,
+        "relevant_precision": null,
+        "reciprocal_rank": null,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      },
+      {
+        "case_id": "unrelated-policy",
+        "split": "validation",
+        "style": "guardrail",
+        "observed_reason": "POLICY_NO_MATCH",
+        "retrieved_sections": [],
+        "required_recall": null,
+        "relevant_precision": null,
+        "reciprocal_rank": null,
+        "correct": true,
+        "consistent": true,
+        "evidence_valid": true
+      }
+    ]
+  }
+}

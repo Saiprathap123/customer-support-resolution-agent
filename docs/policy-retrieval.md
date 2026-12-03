@@ -69,6 +69,9 @@ omitted, with `context_limited` and `has_more`; conditions are never silently tr
 Only the highest-ranked `limit + 1` candidates are considered, so omission can leave
 fewer results even if lower-ranked candidates exist. Policy authors need sensible chunks.
 
+The [retrieval evaluation](retrieval-evaluation.md) now measures keyword and natural-question
+quality separately and repeats each case with frozen inputs. It records misses explicitly.
+
 This baseline uses the seeded policies. There is no operator ingestion/upload workflow,
 embedding search, agent prompt construction or Langfuse span export yet. The four golden
 refund queries are regression checks, not held-out model or retrieval-quality benchmarks.

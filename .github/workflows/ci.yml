@@ -47,9 +47,9 @@ jobs:
       - name: Install locked dependencies
         run: uv sync --locked
       - name: Check formatting
-        run: uv run --locked ruff format --check app mock_services scripts tests migrations pyproject.toml
+        run: uv run --locked ruff format --check app mock_services scripts evals tests migrations pyproject.toml
       - name: Lint
-        run: uv run --locked ruff check app mock_services scripts tests migrations pyproject.toml
+        run: uv run --locked ruff check app mock_services scripts evals tests migrations pyproject.toml
       - name: Unit tests
         run: uv run --locked pytest tests/unit -q
       - name: Apply migrations and check model drift
@@ -64,6 +64,8 @@ jobs:
           uv run --locked python -m scripts.seed_data --apply
           uv run --locked python -m mock_services.seed_data --apply
           uv run --locked python -m mock_services.seed_data --apply
+      - name: Frozen retrieval evaluation and repeatability
+        run: uv run --locked python -m scripts.evaluate_retrieval --run --repeats 20
       - name: Validate Compose configuration
         run: docker compose --env-file .env.example config --quiet
       - name: Build distributions
@@ -78,3 +80,4 @@ jobs:
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m scripts.seed_data --preview > /dev/null
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m mock_services.seed_data > /dev/null
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m scripts.smoke_model > /dev/null
+          "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m scripts.evaluate_retrieval > /dev/null

@@ -1,5 +1,20 @@
 # Current plan: finish the resolution path, then ship one traced agent
 
+## Active slice: retrieval evaluation (2026-12-03)
+
+User explicitly requires accuracy, repeatability and domain guardrails before agent rollout.
+Freeze a small synthetic keyword/natural-question corpus with independent required/relevant
+section labels and development/validation splits. Score required-section recall, relevant
+precision, reciprocal rank, full-case correctness and ordered citation repeatability.
+Run against migrated PostgreSQL in a temporary, rolled-back schema using TEST_DATABASE_URL;
+never use application credentials, hosted models or development records. Fail safety,
+citation, consistency and keyword-contract regressions in CI; report natural-language
+misses honestly as a baseline rather than relabeling them or changing search in this slice.
+Validate scoring with deliberately wrong results, then run the real corpus, document
+results and limitations, review, commit and push the existing branch without a new PR.
+
+## Broader batch
+
 2026-12-03: user requests faster progress toward AI, harness and observability and chooses
 a free hosted model endpoint. Work in coherent batches on the existing feature branch;
 keep tested commits and batch PRs. Financial enforcement remains deterministic.
