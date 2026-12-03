@@ -53,7 +53,7 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
 - [x] Verified ticket synchronization and independent retry after confirmed financial success.
 - [x] Logging, error handling and minimal workflow/Langfuse trace-context linking.
 - [ ] Remaining provider-backed investigation/read paths feeding the first agent.
-- [ ] Unit and PostgreSQL integration tests, including duplicate/concurrent execution
+- [x] Unit and PostgreSQL integration tests, including duplicate/concurrent execution
       and provider failures; migration checks in CI.
 
 Exit: manually resolve a synthetic case via APIs, prove blocked requests cannot move

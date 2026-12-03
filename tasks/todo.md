@@ -22,7 +22,8 @@
 - [x] Verified ticket synchronization, independent retry and case completion.
 - [x] Stable redacted workflow trace context and scoped trace-ID inspection.
 - [x] Early Stage 2 read-tool harness, injected identity and conservative run budgets.
-- [ ] Transition batch full regression, focused review and branch CI.
+- [x] Transition full regression, focused static review and CI (379 tests;
+      verified commit 69a7941, run 47044112252). Real keys remain local; no live inference yet.
 - [ ] Next batch: frozen evaluations, Groq gateway, policy retrieval, one LangGraph agent and tracing.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 
