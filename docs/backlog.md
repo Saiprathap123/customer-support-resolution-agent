@@ -58,7 +58,7 @@ Exit: a clean checkout can install dependencies and run the initial meaningful c
       and separate audit evidence with explicit reconciliation/same-key retry APIs.
 - [x] Verified ticket synchronization and independent retry after confirmed financial success.
 - [x] Logging, error handling and minimal workflow/Langfuse trace-context linking.
-- [ ] Remaining provider-backed investigation/read paths feeding the first agent.
+- [x] Scoped recorded case facts and a separate provider-backed shipping observation.
 - [x] Unit and PostgreSQL integration tests, including duplicate/concurrent execution
       and provider failures; migration checks in CI.
 
@@ -73,7 +73,8 @@ LangGraph, MCP, Shopify, or OpenTelemetry in this stage.
       Natural-question baseline is 2/8; improve through evaluated agent query building.
 - [x] Scoped lexical policy retrieval with references, effective dates and citation validation.
 - [ ] Operator policy ingestion/versioning workflow beyond synthetic seed data.
-- [ ] Typed tools with injected identity and service-enforced authorization.
+- [x] Typed read tools with injected identity and service-enforced authorization.
+      Agent proposal integration remains part of the first graph milestone.
 - [x] Read-only harness core: typed calls, injected identity, allowlists and run budgets.
 - [x] Bounded hosted model gateway and synthetic smoke test; no automatic retries/fallback.
 - [ ] Structured agent final output and trace export.

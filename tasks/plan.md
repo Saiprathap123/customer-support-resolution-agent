@@ -1,6 +1,15 @@
 # Current plan: finish the resolution path, then ship one traced agent
 
-## Active slice: retrieval evaluation (2026-12-03)
+## Active slice: case investigation (2026-12-03)
+
+Implement ADR 0017: scoped single-statement recorded facts, separate mock shipping GET
+outside DB transactions, fresh authorization/snapshot after HTTP, typed uncertainty and
+conflicts, API and harness tool. Verify ownership/revocation, malformed provider facts,
+record limits, snapshot races and no business writes; document, review and push the
+existing branch. Next graph milestone combines query building with the first LangGraph
+baseline rather than introducing another agent framework or broad gateway abstraction.
+
+## Completed slice: retrieval evaluation (2026-12-03)
 
 User explicitly requires accuracy, repeatability and domain guardrails before agent rollout.
 Freeze a small synthetic keyword/natural-question corpus with independent required/relevant

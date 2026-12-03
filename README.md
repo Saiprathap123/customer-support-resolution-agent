@@ -40,6 +40,8 @@ Policy evidence: `POST /tickets/{id}/policy-search` accepts keywords and returns
 date-bound passages. See the [retrieval walkthrough](docs/policy-retrieval.md).
 The [retrieval evaluation](docs/retrieval-evaluation.md) measures accuracy and consistency:
 12/12 keyword cases and 2/8 natural questions pass on the frozen synthetic baseline.
+Case evidence: `GET /tickets/{id}/investigation` returns recorded facts and a separate
+shipping-provider observation. See the [investigation walkthrough](docs/case-investigation.md).
 
 The earlier untested implementation is preserved locally under ignored `.draft/initial-backend/`.
 It is excluded from version control and build artifacts; adoption requires review/tests.

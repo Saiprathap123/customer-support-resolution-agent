@@ -21,6 +21,9 @@ the existing services. A model cannot authenticate, approve or execute a refund.
   effective-date selection, whole passages and content-bound citations; exposed through
   FastAPI and the read-only harness. This makes no hosted calls. Operator ingestion and
   generated answers are still pending.
+- [Case investigation](case-investigation.md): scoped recorded facts plus a separate
+  mock shipping observation, transaction-free HTTP and authorization after the response.
+  Available through FastAPI and the typed harness; no financial action or model call.
 
 ## Your hands-on task
 
@@ -40,9 +43,11 @@ It still needs our held-out evaluation; schema compliance does not prove busines
 
 ## Next build batch
 
-Freeze synthetic evaluation cases, finish investigation read tools and policy ingestion,
-then connect one LangGraph agent using the tested model gateway and retrieval service,
-followed by Langfuse observations.
+Connect one LangGraph baseline using the tested gateway, investigation and retrieval
+tools, with evaluated query building and evidence selection. The raw-question retrieval
+baseline is 2/8, so direct complaint search is not sufficient. Add Langfuse observations
+and operator policy ingestion as remaining Stage 2 work. Seeded policies support the
+first agent experiment; this does not complete the ingestion requirement.
 Tests use fake/recorded model responses; a separately invoked synthetic smoke test will
 verify the hosted endpoint once your local key is ready. Shipping/order investigation
 read paths will feed that same agent; no specialist-agent framework or UI polish first.

@@ -18,6 +18,7 @@ from app.api.approvals import approval_router
 from app.api.assessments import assessment_router
 from app.api.auth import auth_router
 from app.api.dependencies import auth_dependencies
+from app.api.investigation import investigation_router
 from app.api.policies import policy_router
 from app.api.refunds import refund_router
 from app.api.tickets import ticket_router
@@ -28,6 +29,7 @@ from app.db.session import make_engine
 from app.schemas.common import ErrorResponse
 from app.services.approvals import ApprovalConflict, ApprovalNotFound
 from app.services.assessments import AssessmentFormatError, AssessmentNotFound, ProposalNotFound
+from app.services.investigation import CaseChanged, CaseDataError
 from app.services.policy_retrieval import PolicyDataError
 from app.services.refunds import RefundConflict, RefundNotFound
 from app.services.tickets import TicketNotFound
@@ -119,8 +121,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ticket_router(identity_dependency, session_dependency))
     app.include_router(assessment_router(identity_dependency, session_dependency))
     app.include_router(policy_router(identity_dependency, session_dependency))
+    app.include_router(investigation_router(settings, identity_dependency, session_dependency))
     app.include_router(approval_router(identity_dependency, session_dependency))
     app.include_router(refund_router(settings, identity_dependency, session_dependency))
+
+    @app.exception_handler(CaseDataError)
+    @app.exception_handler(CaseChanged)
+    async def case_error(request: Request, exc: CaseDataError | CaseChanged) -> JSONResponse:
+        changed = isinstance(exc, CaseChanged)
+        return JSONResponse(
+            status_code=409,
+            content=ErrorResponse(
+                error_code="CASE_CHANGED_RETRY" if changed else "CASE_DATA_INVALID",
+                retryable=changed,
+                message="Case evidence cannot be used",
+            ).model_dump(),
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.exception_handler(PolicyDataError)
     async def policy_error(request: Request, exc: PolicyDataError) -> JSONResponse:

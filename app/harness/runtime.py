@@ -12,19 +12,24 @@ from sqlalchemy.orm import Session
 
 from app.auth.access import AccessDenied, OrderNotFound, OrderSummary, read_order
 from app.auth.tokens import Identity
+from app.providers.client import MockProviderClient
 from app.schemas.eligibility import EligibilityResult, Evidence
+from app.schemas.investigation import InvestigationResult
 from app.schemas.policies import PolicySearchRequest, PolicySearchResult
 from app.services.assessments import preview_eligibility
+from app.services.investigation import CaseChanged, CaseDataError, investigate_ticket
 from app.services.policy_retrieval import PolicyDataError, search_policy
 from app.services.tickets import TicketNotFound
 
-ToolName = Literal["read_order", "preview_refund_eligibility", "search_policy"]
+ToolName = Literal[
+    "read_order", "preview_refund_eligibility", "search_policy", "investigate_ticket"
+]
 
 
 class AgentConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     allowed_tools: frozenset[ToolName] = frozenset(
-        ("read_order", "preview_refund_eligibility", "search_policy")
+        ("read_order", "preview_refund_eligibility", "search_policy", "investigate_ticket")
     )
     max_steps: int = Field(default=8, strict=True, ge=1, le=30)
     max_model_calls: int = Field(default=3, strict=True, ge=1, le=10)
@@ -92,7 +97,7 @@ class OrderArguments(Evidence):
     order_id: UUID
 
 
-class EligibilityArguments(Evidence):
+class TicketArguments(Evidence):
     ticket_id: UUID
 
 
@@ -103,7 +108,7 @@ class OrderCall(Evidence):
 
 class EligibilityCall(Evidence):
     name: Literal["preview_refund_eligibility"]
-    arguments: EligibilityArguments
+    arguments: TicketArguments
 
 
 class PolicyArguments(PolicySearchRequest):
@@ -115,18 +120,33 @@ class PolicyCall(Evidence):
     arguments: PolicyArguments
 
 
-ToolCall = Annotated[OrderCall | EligibilityCall | PolicyCall, Field(discriminator="name")]
+class InvestigationCall(Evidence):
+    name: Literal["investigate_ticket"]
+    arguments: TicketArguments
+
+
+ToolCall = Annotated[
+    OrderCall | EligibilityCall | PolicyCall | InvestigationCall, Field(discriminator="name")
+]
 TOOL_CALL_SCHEMA = TypeAdapter(ToolCall)
 
 
 class AgentHarness:
     def __init__(
-        self, config: AgentConfig, identity: Identity, session_factory: Callable[[], Session]
+        self,
+        config: AgentConfig,
+        identity: Identity,
+        session_factory: Callable[[], Session],
+        *,
+        provider_factory: Callable[[], MockProviderClient] | None = None,
     ) -> None:
         self.config, self.identity, self.session_factory = config, identity, session_factory
+        self.provider_factory = provider_factory
         self.budget = RunBudget(config)
 
-    def run_tool(self, raw_call: object) -> OrderSummary | EligibilityResult | PolicySearchResult:
+    def run_tool(
+        self, raw_call: object
+    ) -> OrderSummary | EligibilityResult | PolicySearchResult | InvestigationResult:
         self.budget.step()  # Denied/malformed attempts also consume a step.
         if not isinstance(raw_call, dict):
             raise ToolViolation("INVALID_TOOL_ARGUMENTS")
@@ -146,7 +166,7 @@ class AgentHarness:
                     result = preview_eligibility(
                         db, self.identity, call.arguments.ticket_id, now=datetime.now(UTC)
                     )
-                else:
+                elif isinstance(call, PolicyCall):
                     result = search_policy(
                         db,
                         self.identity,
@@ -154,12 +174,28 @@ class AgentHarness:
                         PolicySearchRequest(query=call.arguments.query, limit=call.arguments.limit),
                         now=datetime.now(UTC),
                     )
+                else:
+                    client = (
+                        self.provider_factory()
+                        if self.provider_factory
+                        else MockProviderClient(
+                            timeout_seconds=min(1, self.budget.remaining_seconds())
+                        )
+                    )
+                    with client:
+                        result = investigate_ticket(
+                            db, self.identity, call.arguments.ticket_id, client
+                        )
         except AccessDenied:
             raise ToolViolation("ACCESS_DENIED") from None
         except (OrderNotFound, TicketNotFound):
             raise ToolViolation("RESOURCE_NOT_FOUND") from None
         except PolicyDataError:
             raise ToolViolation("POLICY_DATA_INVALID") from None
+        except CaseDataError:
+            raise ToolViolation("CASE_DATA_INVALID") from None
+        except CaseChanged:
+            raise ToolViolation("CASE_CHANGED_RETRY") from None
         except SQLAlchemyError:
             raise ToolViolation("TOOL_UNAVAILABLE") from None
         self.budget.check_time()

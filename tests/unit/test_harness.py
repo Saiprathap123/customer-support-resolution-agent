@@ -97,3 +97,19 @@ def test_policy_tool_rejects_model_chosen_authority_before_database(field, value
                 "arguments": {"ticket_id": str(uuid4()), "query": "refund", field: value},
             }
         )
+
+
+@pytest.mark.parametrize("field", ["tenant_id", "order_id", "base_url", "customer_id"])
+def test_investigation_arguments_cannot_choose_authority_or_provider(field):
+    runner = AgentHarness(
+        AgentConfig(),
+        Identity(issuer="https://issuer.example/", subject="test"),
+        lambda: pytest.fail("Invalid tool arguments reached database"),
+    )
+    with pytest.raises(ToolViolation, match="INVALID_TOOL_ARGUMENTS"):
+        runner.run_tool(
+            {
+                "name": "investigate_ticket",
+                "arguments": {"ticket_id": str(uuid4()), field: str(uuid4())},
+            }
+        )
