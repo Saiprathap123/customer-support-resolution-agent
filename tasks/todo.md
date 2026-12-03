@@ -26,7 +26,8 @@
       verified commit 69a7941, run 47044112252). Real keys remain local; no live inference yet.
 - [x] Groq gateway with typed outputs, bounded async I/O, conservative usage/cost reservations.
 - [x] Offline preview and explicit one-call synthetic smoke; first live classification verified.
-- [ ] Gateway full regression, review, packaging and CI.
+- [x] Gateway regression, static review, packaging and CI (428 tests;
+      verified commit 3e3bd7e, run 47049643994). One synthetic live call passed (169 input/26 output tokens).
 - [ ] Next batch: frozen evaluations, policy retrieval, one LangGraph agent and tracing.
 - [ ] Reviewed batch PR at the broader workflow checkpoint.
 

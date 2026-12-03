@@ -76,3 +76,8 @@ held-out support cases must establish business usefulness before agent rollout.
 
 Sources: [strict structured outputs](https://console.groq.com/docs/structured-outputs),
 [API fields](https://console.groq.com/docs/api-reference), [errors](https://console.groq.com/docs/errors).
+
+Verified 2026-12-03: one live synthetic request returned category refund, 169 input and
+26 completion tokens. This is a connectivity/format smoke result, not a held-out agent
+evaluation. Regression and packaging verification: commit 3e3bd7e, CI run 47049643994,
+428 tests. No live provider calls run in CI.

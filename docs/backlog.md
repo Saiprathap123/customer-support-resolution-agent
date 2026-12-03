@@ -7,6 +7,9 @@ will work, alternatives/tradeoffs, and the evidence required to call it complete
 the user's research and feedback. Execute routine details within agreed scope; discuss
 material scope, architecture, or cost changes before adopting them.
 
+For every AI-related component, brief the user before coding: what/why/how, essential
+concepts, relevant tradeoffs, hands-on account work and how correctness will be checked.
+
 After each milestone, provide a walkthrough, changed files, verification results,
 limitations, and a practical demonstration the user can try. Distinguish planned,
 implemented, tested locally, and verified in CI; never report one as another.
