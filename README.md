@@ -19,7 +19,8 @@ explicit reconciliation and bounded same-key retry are implemented. Verified tic
 synchronization with provider verification is implemented, together with workflow trace
 correlation. Early Stage 2 includes a read-only typed tool harness, run budgets and a
 bounded Groq structured-generation gateway with an explicit synthetic smoke command.
-Policy retrieval, LangGraph agents and SDK trace export follow.
+Scoped PostgreSQL policy retrieval with effective dates and content-bound citations is
+implemented. LangGraph agents and SDK trace export follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -29,12 +30,14 @@ The main interface will be a support-team console with a small customer form.
 Exclude complex partial returns, chargebacks, fraud adjudication, voice/WhatsApp,
 Shopify, MCP, real customer data and live financial operations. Real integrations and
 deployment follow prototype validation. The financial workflow uses no LLM. The isolated
-Stage 2 harness currently performs read tools only; hosted agents, RAG, LangGraph and
+Stage 2 harness currently performs read tools only; hosted generation, LangGraph and
 OpenTelemetry instrumentation are not connected. No keys are needed for backend tests.
 
 Model gateway: `uv run --locked python -m scripts.smoke_model` previews offline;
 add `--live` for one bounded fictional request using your local Groq key. See the
 [gateway walkthrough](docs/model-gateway.md) for schemas, budget semantics and failures.
+Policy evidence: `POST /tickets/{id}/policy-search` accepts keywords and returns scoped,
+date-bound passages. See the [retrieval walkthrough](docs/policy-retrieval.md).
 
 The earlier untested implementation is preserved locally under ignored `.draft/initial-backend/`.
 It is excluded from version control and build artifacts; adoption requires review/tests.
@@ -43,8 +46,8 @@ It is excluded from version control and build artifacts; adoption requires revie
 
 FastAPI validates requests; deterministic services will enforce ownership, business
 rules and execution. PostgreSQL will store business facts, approvals, refund operations
-and audit events. Provider adapters will initially use mocks. LangGraph, policy retrieval
-and model assistance arrive in Stage 2 and cannot replace financial enforcement.
+and audit events. Provider adapters use mocks. PostgreSQL lexical retrieval supplies
+policy evidence; upcoming LangGraph model assistance cannot replace financial enforcement.
 
 Amounts use integer minor units. The agreed synthetic policy is full-order INR refunds,
 return requested within 30 days of delivery, received and inspection passed, a INR 10,000

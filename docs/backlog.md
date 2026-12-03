@@ -66,10 +66,12 @@ LangGraph, MCP, Shopify, or OpenTelemetry in this stage.
 ### M3: AI assistance (Stage 2)
 
 - [ ] Agree on model evaluation cases before selecting the model.
-- [ ] Versioned policy ingestion/retrieval with references and effective-date filtering.
+- [x] Scoped lexical policy retrieval with references, effective dates and citation validation.
+- [ ] Operator policy ingestion/versioning workflow beyond synthetic seed data.
 - [ ] Typed tools with injected identity and service-enforced authorization.
 - [x] Read-only harness core: typed calls, injected identity, allowlists and run budgets.
-- [ ] Harness model gateway, structured final output, safe retry limits and trace export.
+- [x] Bounded hosted model gateway and synthetic smoke test; no automatic retries/fallback.
+- [ ] Structured agent final output and trace export.
 - [ ] One agent baseline, LangGraph state/routing, persisted checkpoints.
 - [ ] Evidence-backed proposals and agent/tool/retrieval observations in Langfuse.
 - [ ] Add specialist agents only if evaluation supports them.

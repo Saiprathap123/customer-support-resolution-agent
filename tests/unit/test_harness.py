@@ -79,3 +79,21 @@ def test_malformed_model_tool_selection_is_a_typed_refusal(raw):
     )
     with pytest.raises(ToolViolation):
         runner.run_tool(raw)
+
+
+@pytest.mark.parametrize(
+    "field,value", [("tenant_id", str(uuid4())), ("effective_at", "2026-01-01"), ("version", "v2")]
+)
+def test_policy_tool_rejects_model_chosen_authority_before_database(field, value):
+    runner = AgentHarness(
+        AgentConfig(),
+        Identity(issuer="https://issuer.example/", subject="test"),
+        lambda: pytest.fail("Invalid search opened database"),
+    )
+    with pytest.raises(ToolViolation, match="INVALID_TOOL_ARGUMENTS"):
+        runner.run_tool(
+            {
+                "name": "search_policy",
+                "arguments": {"ticket_id": str(uuid4()), "query": "refund", field: value},
+            }
+        )

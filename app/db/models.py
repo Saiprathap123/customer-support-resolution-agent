@@ -394,11 +394,16 @@ class PolicyChunk(TenantRecord, Base):
         UniqueConstraint("tenant_id", "id"),
         tenant_key("document_id", "policy_documents"),
         UniqueConstraint("tenant_id", "document_id", "section_reference"),
+        Index(
+            "ix_policy_chunks_content_fts",
+            text("to_tsvector('english'::regconfig, content)"),
+            postgresql_using="gin",
+        ),
     )
     document_id: Mapped[UUID]
     section_reference: Mapped[str] = mapped_column(String(100))
     content: Mapped[str] = mapped_column(Text)
-    embedding: Mapped[list[float] | None] = mapped_column(JSONB)  # no retrieval/vector index yet
+    embedding: Mapped[list[float] | None] = mapped_column(JSONB)  # reserved; lexical search only
     chunk_metadata: Mapped[dict] = mapped_column(
         "metadata",
         JSONB,

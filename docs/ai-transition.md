@@ -17,6 +17,10 @@ the existing services. A model cannot authenticate, approve or execute a refund.
   fresh authorization, allowlists and step/time/call/token/cost reservations. No
   LangGraph graph or agent endpoint is connected yet. The [model gateway](model-gateway.md)
   now supports separately invoked, bounded hosted generation and a synthetic smoke test.
+- [Policy retrieval](policy-retrieval.md): ticket-scoped English full-text search,
+  effective-date selection, whole passages and content-bound citations; exposed through
+  FastAPI and the read-only harness. This makes no hosted calls. Operator ingestion and
+  generated answers are still pending.
 
 ## Your hands-on task
 
@@ -36,8 +40,9 @@ It still needs our held-out evaluation; schema compliance does not prove busines
 
 ## Next build batch
 
-Freeze synthetic evaluation cases, add the bounded model gateway, implement effective-date
-policy retrieval and typed tools, then connect one LangGraph agent and Langfuse observations.
+Freeze synthetic evaluation cases, finish investigation read tools and policy ingestion,
+then connect one LangGraph agent using the tested model gateway and retrieval service,
+followed by Langfuse observations.
 Tests use fake/recorded model responses; a separately invoked synthetic smoke test will
 verify the hosted endpoint once your local key is ready. Shipping/order investigation
 read paths will feed that same agent; no specialist-agent framework or UI polish first.

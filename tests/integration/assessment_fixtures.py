@@ -1,10 +1,28 @@
 from types import SimpleNamespace
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from app.auth.tokens import Identity
 from app.db.demo_data import DEMO_TENANT_ID, DEMO_TIME, build_demo_records, demo_id
 from app.db.models import AccessBinding, AccessRole
+from app.main import create_app
+
+
+@pytest.fixture
+def assessment_client(db, assessment_case, auth_settings, signed_token, jwks_server, monkeypatch):
+    connection = db.connection()
+    opened = []
+
+    def session(engine):
+        opened.append(True)
+        return Session(bind=connection, join_transaction_mode="create_savepoint")
+
+    monkeypatch.setattr("app.api.dependencies.Session", session)
+    with TestClient(create_app(auth_settings)) as client:
+        client.headers["Authorization"] = "Bearer " + signed_token({"role": "reviewer"})
+        yield client, assessment_case, opened
 
 
 @pytest.fixture
