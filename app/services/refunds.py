@@ -258,6 +258,30 @@ def get_refund(db: Session, identity: Identity, operation_id: UUID) -> RefundVie
     return _view(operation, context)
 
 
+def lock_refund(
+    db: Session,
+    identity: Identity,
+    operation_id: UUID,
+) -> tuple[AccessContext, RefundOperation, LockedProposal]:
+    """Current writer authority and order-first locks for nonfinancial follow-up commands."""
+    access = _writer(db, identity)
+    operation, probe = _records(db, access, operation_id)
+    context = lock_proposal(db, access, probe.proposal.id)
+    lock_actor(db, access)
+    operation = db.scalar(
+        select(RefundOperation)
+        .where(
+            RefundOperation.tenant_id == access.tenant_id,
+            RefundOperation.id == operation_id,
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if operation is None:
+        raise RefundNotFound()
+    return access, operation, context
+
+
 def recovery_request(
     db: Session, identity: Identity, operation_id: UUID, command: RefundCommand | None = None
 ) -> DispatchPlan:

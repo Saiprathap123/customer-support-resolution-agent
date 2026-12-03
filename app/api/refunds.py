@@ -13,8 +13,10 @@ from app.db.models import RefundStatus
 from app.providers.client import MockProviderClient
 from app.schemas.common import ErrorResponse
 from app.schemas.refunds import RefundCommand, RefundView
+from app.schemas.tickets import TicketView
 from app.services.refund_workflow import execute_refund, reconcile_refund, retry_refund
 from app.services.refunds import DispatchPlan, get_refund
+from app.services.ticket_completion import sync_refund_ticket
 
 
 def _response(result: DispatchPlan, response: Response) -> RefundView | JSONResponse:
@@ -113,5 +115,22 @@ def refund_router(
     ) -> RefundView | JSONResponse:
         """Lookup first; only confirmed missing plus fresh authorization permits same-key retry."""
         return _response(retry_refund(db, caller, operation_id, payload, client), response)
+
+    @router.post(
+        "/refund-operations/{operation_id}/sync-ticket",
+        response_model=TicketView,
+        responses={202: {"model": TicketView}},
+    )
+    def complete_ticket(
+        operation_id: UUID,
+        response: Response,
+        caller: Annotated[Identity, Security(identity)],
+        db: Annotated[Session, Depends(session)],
+        client: Annotated[MockProviderClient, Depends(provider)],
+    ) -> TicketView:
+        result = sync_refund_ticket(db, caller, operation_id, client)
+        response.headers["Cache-Control"] = "no-store"
+        response.status_code = 200 if result.provider_sync_status.value == "succeeded" else 202
+        return result
 
     return router

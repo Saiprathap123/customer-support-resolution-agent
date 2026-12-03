@@ -48,7 +48,9 @@ are separate; restart its process after changing them. Its SQLite state survives
    inspect it. Repeating execution returns the same operation with 200 and no new write.
 4. Inspect `/orders/{id}`: reservation returns to zero and refunded amount increases
    once. The proposal becomes `executed`. Ticket/workflow remain `processing`, with
-   ticket provider synchronization pending. The next slice finishes the case separately.
+   provider synchronization pending. POST `/refund-operations/{id}/sync-ticket` to
+   independently update and verify the external ticket, then complete the case. Retry
+   this endpoint after 202/unconfirmed sync; it never sends another payment write.
 
 Reviewers can inspect operations but cannot execute/reconcile/retry. Current bindings,
 ownership and tenant scope are enforced. Foreign/missing IDs return the same 404.
@@ -114,6 +116,6 @@ provider success leaves the same key for recovery. Concurrent receipts cannot ac
 twice, and terminal results cannot be overwritten.
 
 This slice has no periodic worker, automatic retry, force-release endpoint, in-flight
-approval renewal, live integration or verified ticket synchronization. Expired unresolved
+approval renewal or live integration. Expired unresolved
 operations stay reserved for reconciliation/operator escalation. The application does
 not invent proof that a late request cannot succeed. Only synthetic funds/data are used.

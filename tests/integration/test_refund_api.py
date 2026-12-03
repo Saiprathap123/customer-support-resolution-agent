@@ -48,6 +48,27 @@ def start(client, case, **extra):
     )
 
 
+def test_verified_ticket_completion_is_independent_and_replayable(refund_client):
+    client, case, state, store = refund_client
+    paid = start(client, case)
+    path = paid.headers["location"] + "/sync-ticket"
+    completed = client.post(path)
+    assert completed.status_code == 200
+    assert completed.json()["status"] == "resolved"
+    assert completed.json()["provider_sync_status"] == "succeeded"
+    assert client.post(path).json() == completed.json()
+    assert state.writes == state.ticket_writes == store.refund_count() == 1
+
+
+def test_unconfirmed_refund_cannot_close_a_ticket(refund_client):
+    client, case, state, _ = refund_client
+    state.mode = "timeout"
+    pending = start(client, case)
+    result = client.post(pending.headers["location"] + "/sync-ticket")
+    assert result.status_code == 409 and result.json()["error_code"] == "REFUND_NOT_CONFIRMED"
+    assert getattr(state, "ticket_writes", 0) == 0 and state.writes == 1
+
+
 def test_manual_execution_is_replayable_and_does_not_claim_ticket_resolution(refund_client):
     client, case, state, store = refund_client
     first = start(client, case)

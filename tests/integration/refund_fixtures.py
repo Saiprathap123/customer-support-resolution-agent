@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -80,6 +80,17 @@ def payment_simulator(refund_case, tmp_path):
 
     def handle(request):
         assert state.db is not None and not state.db.in_transaction()
+        if request.url.path.startswith("/ticketing/"):
+            from app.providers.contracts import TicketUpdate
+
+            if request.method == "POST":
+                state.ticket_writes = getattr(state, "ticket_writes", 0) + 1
+                result = store.update_ticket(TicketUpdate.model_validate_json(request.content))
+            else:
+                result = store.get_ticket(tenant, UUID(request.url.path.rsplit("/", 1)[1]))
+            if result is None:
+                return httpx.Response(404, json={"code": "NOT_FOUND", "outcome_unknown": False})
+            return httpx.Response(200, json=result.model_dump(mode="json"))
         if request.method == "POST":
             from app.providers.contracts import RefundRequest
 
