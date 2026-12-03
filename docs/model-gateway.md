@@ -43,8 +43,9 @@ sends the fixed synthetic sentence.
 - Bounded messages, 32 KiB request and 128 KiB raw response; compressed responses rejected.
 - Full async request deadline limited by both configured timeout and remaining run time.
 - Budget reservation before dispatch, retained after failure, timeout or cancellation.
-  Unknown/excess usage halts the run. Known transient HTTP conditions expose retry metadata,
-  but do not perform another request. A caller cannot bypass a halted/exhausted budget.
+  Unknown/excess usage halts the run. HTTP failures also halt because no usage record is
+  available. Transient conditions expose retry metadata for a later explicitly authorized
+  new run; they never perform another request or bypass the stopped run's budget.
 - Matching model, exactly one assistant result, stop reason and coherent integer usage.
   Refusals, tool calls, truncated responses, duplicate JSON keys, invalid types and extra
   output fields cannot become usable model output. Private reasoning is not returned.

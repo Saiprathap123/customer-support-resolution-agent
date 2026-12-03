@@ -27,6 +27,8 @@ smoke command; retrieval, LangGraph and hosted trace export remain separate comp
 - Errors expose stable codes/status/retry-after metadata only, never provider bodies,
   raw validation errors, prompts or credentials. A transient error is not automatic retry
   authorization: each new attempt needs a fresh reservation and a usable run budget.
+  Every dispatched HTTP failure halts its run without a usage record; prompt and output
+  usage must each fit their separate allowances, as well as the combined reservation.
 - Tests and CI use fake transport. Smoke preview makes no calls; --live makes one
   schema-constrained fictional classification request using the ignored local .env key.
 

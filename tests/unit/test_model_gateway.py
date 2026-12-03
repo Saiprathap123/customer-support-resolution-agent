@@ -325,3 +325,31 @@ def test_caller_cancellation_propagates_and_halts_the_run():
     with pytest.raises(asyncio.CancelledError):
         run(handle, budget=budget)
     assert budget.model_calls == 1 and budget.halted_reason == "MODEL_USAGE_UNCONFIRMED"
+
+
+def test_input_usage_cannot_borrow_unused_output_allowance():
+    budget = RunBudget(AgentConfig())
+
+    def handle(request):
+        data = response()
+        input_allowance = budget.reserved_tokens - command().max_output_tokens
+        data["usage"] = {
+            "prompt_tokens": input_allowance + 1,
+            "completion_tokens": 1,
+            "total_tokens": input_allowance + 2,
+        }
+        assert data["usage"]["total_tokens"] < budget.reserved_tokens
+        return wire_response(data)
+
+    with pytest.raises(ModelGatewayError, match="MODEL_USAGE_EXCEEDED"):
+        run(handle, budget=budget)
+    assert budget.halted_reason == "MODEL_USAGE_EXCEEDED"
+
+
+@pytest.mark.parametrize("status", [400, 401, 429])
+def test_dispatched_http_failure_halts_without_a_usage_record(status):
+    budget = RunBudget(AgentConfig())
+    with pytest.raises(ModelGatewayError):
+        run(lambda request: httpx.Response(status), budget=budget)
+    with pytest.raises(BudgetExceeded, match="MODEL_USAGE_UNCONFIRMED"):
+        budget.reserve_model_call(max_tokens=1, max_cost_microusd=0)

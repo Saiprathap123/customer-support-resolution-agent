@@ -249,9 +249,8 @@ class GroqGateway:
         except httpx.TransportError:
             budget.halt("MODEL_USAGE_UNCONFIRMED")
             raise ModelGatewayError("MODEL_UNAVAILABLE", retryable=True) from None
-        except ModelGatewayError as exc:
-            if exc.http_status is None or exc.http_status >= 500:
-                budget.halt("MODEL_USAGE_UNCONFIRMED")
+        except ModelGatewayError:
+            budget.halt("MODEL_USAGE_UNCONFIRMED")
             raise
         budget.check_time()
         try:
@@ -261,6 +260,7 @@ class GroqGateway:
             raise ModelGatewayError("MODEL_INVALID_RESPONSE") from None
         if (
             envelope.usage.total_tokens > token_reservation
+            or envelope.usage.prompt_tokens > input_ceiling
             or envelope.usage.completion_tokens > request.max_output_tokens
         ):
             budget.halt("MODEL_USAGE_EXCEEDED")
