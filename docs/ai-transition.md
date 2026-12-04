@@ -10,7 +10,8 @@ the existing services. A model cannot authenticate, approve or execute a refund.
   agent, shared gateway/harness budget, opt-in API and final snapshot/citation validation.
   The advisory API stays read-only; the explicit [proposal handoff](agent-proposal-handoff.md)
   creates a deterministic pending proposal with sealed source evidence and successful-request
-  replay. Durable graph checkpoints are still pending.
+  replay. [Durable runs and optional tracing](durable-agent-and-tracing.md) add scoped
+  PostgreSQL checkpoints, explicit resume and bounded redacted Langfuse export.
 
 - POST `/refund-operations/{id}/sync-ticket` after provider-confirmed refund success.
   It verifies the external ticket before completing the workflow. A timeout or mismatched
@@ -41,7 +42,8 @@ the existing services. A model cannot authenticate, approve or execute a refund.
    setting only when invoked; adding the key or starting the API makes no model calls.
 3. Create your own [Langfuse project](https://cloud.langfuse.com), then put its public
    and secret keys into the existing `.env` entries. Keep `LANGFUSE_ENABLED=false`
-   until SDK export is wired and explicitly tested. Do not share the secret key.
+   until you are ready to enable export and run the synthetic trace check. Export is now
+   implemented; no SDK or global instrumentation is needed. Do not share the secret key.
 
 No paid fallback will be enabled. Groq supports an [OpenAI-compatible endpoint](https://console.groq.com/docs/openai).
 The initial configurable model candidate, `openai/gpt-oss-20b`, supports [strict structured outputs](https://console.groq.com/docs/structured-outputs).
@@ -49,8 +51,8 @@ It still needs our held-out evaluation; schema compliance does not prove busines
 
 ## Next build batch
 
-Add durable checkpoints, Langfuse observations and operator
-policy ingestion to the first LangChain/LangGraph path. Category-specific keyword hints
+Next add operator policy ingestion and evaluate the first LangChain/LangGraph path.
+Durable checkpoints and optional Langfuse export are implemented. Category-specific keyword hints
 cover the frozen evidence labels, but raw-question retrieval remains 2/8; held-out live
 agent evaluation and complaint classification are still required. The seeded policy
 experiment does not complete ingestion or production deployment readiness.

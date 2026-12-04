@@ -43,6 +43,14 @@ class HandoffResult:
     view: AgentProposalView
 
 
+def _evidence_hash(evidence: AgentProposalEvidence) -> str:
+    payload = evidence.model_dump(mode="json")
+    # Preserve seals created before optional trace linkage was introduced.
+    if payload["langfuse_trace_id"] is None:
+        payload.pop("langfuse_trace_id")
+    return digest(payload)
+
+
 def _scope(db: Session, identity: Identity, ticket_id: UUID) -> tuple[AccessContext, Ticket]:
     access = resolve_access(db, identity)
     if access.role not in (AccessRole.CUSTOMER, AccessRole.SUPPORT):
@@ -95,7 +103,7 @@ def get_agent_evidence(db: Session, identity: Identity, proposal_id: UUID) -> Ag
                 "analysis_id": str(evidence.analysis_id),
                 "proposal_id": str(proposal.id),
                 "proposal_payload_hash": proposal.payload_hash,
-                "agent_evidence_hash": digest(evidence.model_dump(mode="json")),
+                "agent_evidence_hash": _evidence_hash(evidence),
             }
         ):
             raise ValueError("Invalid source seal")
@@ -220,6 +228,7 @@ def _persist(
                 ticket_id=ticket_id,
                 initiating_binding_id=access.binding_id,
                 analysis_id=analysis.analysis_id,
+                langfuse_trace_id=analysis.langfuse_trace_id,
                 workflow_version=analysis.workflow_version,
                 validated_at=now,
                 financial_facts_hash=analysis.financial_facts_hash,
@@ -262,7 +271,7 @@ def _persist(
                         "analysis_id": str(analysis.analysis_id),
                         "proposal_id": str(proposal.id),
                         "proposal_payload_hash": proposal.payload_hash,
-                        "agent_evidence_hash": digest(evidence.model_dump(mode="json")),
+                        "agent_evidence_hash": _evidence_hash(evidence),
                     },
                 )
             )
@@ -289,11 +298,13 @@ async def create_agent_proposal(
     ticket_id: UUID,
     request: AssessmentRequest,
     gateway_factory: Callable[[], GroqGateway],
+    *,
+    analysis_runner=None,
 ) -> HandoffResult:
     replay = await asyncio.to_thread(_preflight, harness, ticket_id, request)
     if replay is not None:
         return replay
-    analysis = await run_analysis(harness, ticket_id, gateway_factory)
+    analysis = await (analysis_runner or run_analysis)(harness, ticket_id, gateway_factory)
     replay = await asyncio.to_thread(_preflight, harness, ticket_id, request)
     if replay is not None:
         return replay

@@ -7,7 +7,7 @@ execute safely, and verify the outcome.
 ## Current status and scope
 
 Engineering foundation plus database schema: typed configuration, a minimal FastAPI
-application, PostgreSQL connection/readiness, 16 tenant-scoped application tables,
+application, PostgreSQL connection/readiness, 18 tenant-scoped application tables,
 Alembic migrations, Faker-based synthetic seed data, local Compose, locked dependencies
 and CI. Auth0 verification, explicit database access bindings, tenant/customer-scoped
 order reads, ticket creation/inspection and a reviewer role guard are implemented.
@@ -22,7 +22,8 @@ bounded Groq structured-generation gateway with an explicit synthetic smoke comm
 Scoped PostgreSQL policy retrieval with effective dates and content-bound citations is
 implemented. A bounded LangChain agent now runs inside LangGraph for advisory analysis,
 with an explicit deterministic proposal handoff and sealed source evidence;
-durable graph checkpoints and SDK trace export follow.
+durable phase checkpoints, explicit resume and optional redacted Langfuse export
+are implemented. Financial decisions and execution remain deterministic.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
 and mock payment, shipping and ticketing providers. It will handle order status,
@@ -46,7 +47,8 @@ Case evidence: `GET /tickets/{id}/investigation` returns recorded facts and a se
 shipping-provider observation. See the [investigation walkthrough](docs/case-investigation.md).
 The first [LangChain + LangGraph analysis path](docs/first-agent.md) now uses those tools
 for validated advisory recommendations. Hosted execution is opt-in (`AGENT_ENABLED=false`
-by default); durable graph resume and hosted trace export remain pending.
+by default). The [durable run and tracing walkthrough](docs/durable-agent-and-tracing.md)
+explains restart recovery, optional Langfuse setup and dependency tradeoffs.
 The separate [agent proposal command](docs/agent-proposal-handoff.md) creates a pending
 refund proposal after fresh deterministic checks. Human approval remains a separate step.
 
@@ -130,8 +132,9 @@ API documentation: <http://127.0.0.1:8000/docs>.
 Stop PostgreSQL with `docker compose stop postgres`; data is retained in its named volume.
 
 Configuration comes from environment variables and `.env`. Database and Langfuse secrets
-are redacted in settings representations. Langfuse credentials remain export configuration;
-trace export comes in a later Stage 1 feature. Request logs include generated request
+are redacted in settings representations. Langfuse export is optional and disabled by
+default; test it with your own project using the synthetic trace command. Request logs
+include generated request
 IDs, HTTP method, status and timing, not request bodies or authorization headers.
 The application disables Uvicorn access logging to avoid recording OAuth callback
 codes in query strings.

@@ -80,4 +80,5 @@ jobs:
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m scripts.seed_data --preview > /dev/null
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m mock_services.seed_data > /dev/null
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m scripts.smoke_model > /dev/null
+          "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m scripts.smoke_trace > /dev/null
           "$GITHUB_WORKSPACE/.wheel-check/bin/python" -m scripts.evaluate_retrieval > /dev/null

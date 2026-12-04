@@ -89,6 +89,25 @@ class Settings(BaseSettings):
             raise ValueError("Langfuse credentials are required when enabled")
         return self
 
+    @field_validator("langfuse_base_url")
+    @classmethod
+    def langfuse_origin(cls, value: str) -> str:
+        origin = urlsplit(value)
+        if (
+            origin.scheme not in ("https", "http")
+            or not origin.hostname
+            or (
+                origin.scheme == "http" and origin.hostname not in ("127.0.0.1", "localhost", "::1")
+            )
+            or origin.username
+            or origin.password
+            or origin.path not in ("", "/")
+            or origin.query
+            or origin.fragment
+        ):
+            raise ValueError("Langfuse URL must be an HTTPS origin or local HTTP origin")
+        return value.rstrip("/")
+
 
 @lru_cache
 def get_settings() -> Settings:

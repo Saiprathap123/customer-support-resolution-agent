@@ -204,7 +204,8 @@ def assess_ticket(
         tenant_id=access.tenant_id,
         ticket_id=ticket.id,
         order_id=order.id,
-        langfuse_trace_id=workflow_trace(run_id, access.tenant_id, ticket.id).trace_id,
+        langfuse_trace_id=(agent_evidence.langfuse_trace_id if agent_evidence else None)
+        or workflow_trace(run_id, access.tenant_id, ticket.id).trace_id,
         status=status,
         started_at=now,
         completed_at=now if status == RunStatus.COMPLETED else None,

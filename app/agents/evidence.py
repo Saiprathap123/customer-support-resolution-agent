@@ -75,6 +75,8 @@ class EvidenceLedger:
         if result.context_limited or any(not approved_text(p) for p in result.passages):
             raise AnalysisGuard("MODEL_CONTEXT_NOT_APPROVED")
         self.searches.append((query, result))
+        if self.harness.trace:
+            self.harness.trace.retrieval([p.citation_id for p in result.passages])
         return json.dumps(
             {
                 "type": "tool_evidence",

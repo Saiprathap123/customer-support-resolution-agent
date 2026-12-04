@@ -3,6 +3,7 @@
 import asyncio
 import json
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from typing import Annotated, TypedDict
 from uuid import UUID, uuid4
@@ -15,7 +16,13 @@ from langsmith import tracing_context
 from pydantic import Field, ValidationError, field_validator
 from sqlalchemy import text
 
-from app.agents.contracts import AgentDecision, AnalysisBudget, AnalysisResult, policy_queries
+from app.agents.contracts import (
+    AgentDecision,
+    AnalysisBudget,
+    AnalysisResult,
+    GenerationMetadata,
+    policy_queries,
+)
 from app.agents.evidence import AnalysisGuard, EvidenceLedger, recommended_action, required_sections
 from app.agents.model import BoundedChatModel
 from app.auth.access import AccessDenied
@@ -23,7 +30,7 @@ from app.harness.gateway import GroqGateway, ModelGatewayError
 from app.harness.runtime import AgentHarness, BudgetExceeded, ToolViolation
 from app.schemas.eligibility import EligibilityResult, Evidence
 from app.schemas.investigation import CaseSnapshot, InvestigationResult
-from app.schemas.policies import PolicyPassage, PolicySearchRequest
+from app.schemas.policies import PolicyPassage, PolicySearchRequest, PolicySearchResult
 from app.services.assessments import read_eligibility_facts
 from app.services.eligibility import evaluate_refund
 from app.services.investigation import read_case_snapshot
@@ -52,6 +59,8 @@ class AnalysisState(TypedDict, total=False):
     citations: tuple[PolicyPassage, ...]
     blocked: str
     financial_facts_hash: str
+    searches: list
+    generations: tuple[GenerationMetadata, ...]
 
 
 def material(snapshot: CaseSnapshot) -> str:
@@ -66,6 +75,36 @@ class AnalysisWorkflow:
         self.initial: CaseSnapshot | None = None
         self.ledger: EvidenceLedger | None = None
         self.model: BoundedChatModel | None = None
+        self.before_agent: Callable[[], None] | None = None
+
+    def restore(self, state: AnalysisState) -> AnalysisState:
+        state = dict(state)
+        for key, schema in (
+            ("investigation", InvestigationResult),
+            ("eligibility", EligibilityResult),
+            ("decision", AgentDecision),
+        ):
+            if key in state:
+                state[key] = schema.model_validate(state[key])
+        if "investigation" in state:
+            self.initial = state["investigation"].facts
+        if "searches" in state:
+            family = {
+                "refund": "refund",
+                "order_status": "shipping",
+                "damaged_item": "damaged_item",
+            }[state["investigation"].facts.category]
+            self.ledger = EvidenceLedger(self.harness, self.ticket_id, family)
+            self.ledger.searches = [
+                (q, PolicySearchResult.model_validate(r)) for q, r in state["searches"]
+            ]
+        if "citations" in state:
+            state["citations"] = tuple(PolicyPassage.model_validate(p) for p in state["citations"])
+        if "generations" in state:
+            state["generations"] = tuple(
+                GenerationMetadata.model_validate(g) for g in state["generations"]
+            )
+        return state
 
     def check_context(self) -> None:
         self.harness.budget.step()
@@ -105,6 +144,9 @@ class AnalysisWorkflow:
         return {"eligibility": result}
 
     async def agent(self, state: AnalysisState) -> AnalysisState:
+        await asyncio.to_thread(self.check_context)
+        if self.before_agent:
+            await asyncio.to_thread(self.before_agent)
         facts, eligibility = state["investigation"], state["eligibility"]
         family = {"refund": "refund", "order_status": "shipping", "damaged_item": "damaged_item"}[
             facts.facts.category
@@ -114,7 +156,12 @@ class AnalysisWorkflow:
         @tool("search_policy", args_schema=PolicySearchInput)
         async def search_policy_tool(query: str) -> str:
             """Retrieve one policy passage using short keywords for this authorized ticket."""
-            return await asyncio.to_thread(ledger.search, query)
+            with (
+                self.harness.trace.span("policy.search", "retriever")
+                if self.harness.trace
+                else nullcontext()
+            ):
+                return await asyncio.to_thread(ledger.search, query)
 
         signals = {
             "category": facts.facts.category.value,
@@ -124,15 +171,24 @@ class AnalysisWorkflow:
             "required_sections": sorted(required_sections(facts, eligibility)),
         }
         async with self.gateway_factory() as gateway:
-            self.model = BoundedChatModel(gateway, self.harness.budget, self.check_context)
-            agent = create_agent(self.model, [search_policy_tool], system_prompt=SYSTEM_PROMPT)
+            self.model = BoundedChatModel(
+                gateway, self.harness.budget, self.check_context, self.harness.trace
+            )
+            agent = create_agent(
+                self.model, [search_policy_tool], system_prompt=SYSTEM_PROMPT, checkpointer=False
+            )
             await agent.ainvoke(
                 {"messages": [{"role": "user", "content": json.dumps(signals)}]},
                 config={"recursion_limit": 12, "callbacks": []},
+                durability="exit",
             )
         if self.model.decision is None or self.model.decision.action != "finish":
             raise AnalysisGuard("MODEL_FINAL_OUTPUT_MISSING")
-        return {"decision": self.model.decision}
+        return {
+            "decision": self.model.decision,
+            "searches": ledger.searches,
+            "generations": self.model.generations,
+        }
 
     def validate_sync(self, state: AnalysisState) -> AnalysisState:
         assert self.ledger is not None and self.initial is not None
@@ -168,10 +224,21 @@ class AnalysisWorkflow:
     async def validate(self, state: AnalysisState) -> AnalysisState:
         return await asyncio.to_thread(self.validate_sync, state)
 
-    def graph(self):
+    def graph(self, checkpointer=None):
         graph = StateGraph(AnalysisState)
         for name in ("investigate", "eligibility", "agent", "validate"):
-            graph.add_node(name, getattr(self, name))
+
+            async def node(state, name=name):
+                kind = {
+                    "investigate": "tool",
+                    "eligibility": "guardrail",
+                    "agent": "agent",
+                    "validate": "guardrail",
+                }[name]
+                with self.harness.trace.span(name, kind) if self.harness.trace else nullcontext():
+                    return await getattr(self, name)(self.restore(state))
+
+            graph.add_node(name, node)
         graph.add_edge(START, "investigate")
         graph.add_conditional_edges(
             "investigate", lambda state: END if state["blocked"] else "eligibility"
@@ -179,7 +246,7 @@ class AnalysisWorkflow:
         graph.add_edge("eligibility", "agent")
         graph.add_edge("agent", "validate")
         graph.add_edge("validate", END)
-        return graph.compile()
+        return graph.compile(checkpointer=checkpointer)
 
 
 class PolicySearchInput(Evidence):
@@ -192,16 +259,34 @@ class PolicySearchInput(Evidence):
 
 
 async def run_analysis(
-    harness: AgentHarness, ticket_id: UUID, gateway_factory: Callable[[], GroqGateway]
+    harness: AgentHarness,
+    ticket_id: UUID,
+    gateway_factory: Callable[[], GroqGateway],
+    *,
+    checkpointer=None,
+    thread_id: UUID | None = None,
+    before_agent=None,
 ) -> AnalysisResult:
     workflow = AnalysisWorkflow(harness, ticket_id, gateway_factory)
+    workflow.before_agent = before_agent
     state: AnalysisState = {}
     error = None
     with tracing_context(enabled=False):
         try:
-            state = await workflow.graph().ainvoke(
-                {}, config={"recursion_limit": 8, "callbacks": []}
+            graph = workflow.graph(checkpointer)
+            config = {"recursion_limit": 8, "callbacks": []}
+            if thread_id:
+                config["configurable"] = {"thread_id": str(thread_id)}
+            previous = await graph.aget_state(config) if checkpointer else None
+            if previous and previous.values:
+                workflow.restore(previous.values)
+                await asyncio.to_thread(workflow.check_context)
+            state = await graph.ainvoke(
+                None if previous and previous.values else {},
+                config=config,
+                durability="sync" if checkpointer else "exit",
             )
+            state = workflow.restore(state)
             if state.get("blocked"):
                 raise AnalysisGuard(state["blocked"])
         except ToolViolation as exc:
@@ -237,6 +322,7 @@ async def run_analysis(
     }
     return AnalysisResult(
         analysis_id=uuid4(),
+        langfuse_trace_id=harness.trace.context.trace_id if harness.trace else None,
         ticket_id=ticket_id,
         financial_facts_hash=None if error else state["financial_facts_hash"],
         status="escalated" if error or recommendation == "escalate" else "recommendation",
@@ -246,7 +332,7 @@ async def run_analysis(
         investigation=None if error else state["investigation"],
         eligibility=None if error else state["eligibility"],
         citations=() if error else state["citations"],
-        generations=workflow.model.generations if workflow.model else (),
+        generations=state.get("generations", workflow.model.generations if workflow.model else ()),
         budget=AnalysisBudget(
             steps=budget.steps,
             model_calls=budget.model_calls,

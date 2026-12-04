@@ -77,11 +77,12 @@ LangGraph, MCP, Shopify, or OpenTelemetry in this stage.
       Explicit agent-to-proposal handoff reuses the deterministic assessment service.
 - [x] Read-only harness core: typed calls, injected identity, allowlists and run budgets.
 - [x] Bounded hosted model gateway and synthetic smoke test; no automatic retries/fallback.
-- [ ] Structured agent final output and trace export.
+- [x] Structured agent final output and optional redacted trace export.
 - [x] LangChain evidence-selection baseline inside LangGraph state/routing; advisory only.
 - [x] Deterministic agent proposal handoff, sealed evidence and successful-request replay.
-- [ ] Persistent graph checkpoints and resume.
-- [ ] Evidence-backed proposals and agent/tool/retrieval observations in Langfuse.
+- [x] Persistent phase checkpoints and explicit resume, with uncertain model replay blocked.
+- [x] Evidence-backed proposals and optional agent/tool/retrieval observations in Langfuse.
+      Transport is fake-tested; hosted dashboard acceptance requires the user's live check.
 - [ ] Add specialist agents only if evaluation supports them.
 
 Exit: produce validated proposals with citations; financial enforcement remains deterministic.

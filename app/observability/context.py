@@ -1,4 +1,4 @@
-"""Dependency-free workflow correlation; hosted spans are added with the Stage 2 SDK."""
+"""Dependency-free workflow correlation, shared by persistence and optional trace export."""
 
 from hashlib import sha256
 from typing import Annotated

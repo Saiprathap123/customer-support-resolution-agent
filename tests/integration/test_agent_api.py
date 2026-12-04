@@ -37,6 +37,16 @@ def test_proposal_handoff_api_replays_and_inspects_saved_evidence(
         saved = client.get(f"/proposals/{proposal['id']}/agent-evidence")
         assert saved.status_code == 200 and saved.json() == first.json()["evidence"]
         assert saved.headers["cache-control"] == "no-store"
+        run_id = first.json()["evidence"]["analysis_id"]
+        stored_run = client.get(f"/agent-runs/{run_id}")
+        assert stored_run.status_code == 200 and stored_run.json()["status"] == "completed"
+        resumed = client.post(f"/agent-runs/{run_id}/resume")
+        assert resumed.status_code == 200 and len(calls) == 4
+        assert first.json()["assessment"]["langfuse_trace_id"] == stored_run.json()["trace_id"]
+        invalid_resume = client.post(
+            f"/agent-runs/{run_id}/resume", json={"checkpoint_id": "forged"}
+        )
+        assert invalid_resume.status_code == 422
     # Historical inspection does not depend on enabling new hosted model calls.
     with TestClient(create_app(auth_settings)) as client:
         client.headers["Authorization"] = "Bearer " + signed_token()

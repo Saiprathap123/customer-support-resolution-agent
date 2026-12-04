@@ -85,6 +85,20 @@ def test_environment_can_configure_database(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 @pytest.mark.parametrize(
+    "origin",
+    [
+        "http://example.test",
+        "https://user:password@example.test",
+        "https://example.test/path",
+        "https://example.test?q=x",
+    ],
+)
+def test_langfuse_credentials_cannot_be_sent_to_unsafe_origins(settings, origin):
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_url=settings.database_url, langfuse_base_url=origin)
+
+
+@pytest.mark.parametrize(
     "configuration",
     [
         {"auth0_domain": "test.us.auth0.com"},

@@ -54,7 +54,8 @@ evidence selection, rather than unrestricted customer conversation.
   deterministic checks cause escalation. The model may conservatively escalate.
 - Failure responses omit stale case evidence. Access denial remains a redacted 403/404.
 - Framework tracing is explicitly disabled, including when ambient LangSmith tracing
-  variables are set. Langfuse span export remains pending; generation usage, prompt hashes,
+  variables are set. Optional [redacted Langfuse export](durable-agent-and-tracing.md) is
+  available separately; generation usage, prompt hashes,
   model/version and conservative budget reservations are returned as typed metadata.
 - `financial_authority` is false. Analysis creates no proposal, approval, refund,
   workflow or audit row. Existing deterministic assessment/approval APIs remain the
@@ -81,7 +82,8 @@ deterministically checked proposal and preserves sealed evidence for independent
 Shipping analysis reports
 the provider status; damaged-item analysis requests information/human review.
 
-Repeating POST starts a new analysis/model budget; replay/resume is not implemented.
+Repeating this advisory POST starts a new analysis/model budget. Use the separate
+[durable run API](durable-agent-and-tracing.md) for checkpoint/resume and stable request replay.
 Configuration/model failures and exhausted budgets return HTTP 200 typed escalations.
 No aggregate per-tenant rate/spend limiter is implemented yet; leave this experimental
 endpoint disabled outside controlled prototype testing.
@@ -104,8 +106,8 @@ Automated graph tests use real frameworks, isolated migrated PostgreSQL and fake
 model/provider responses. They cover all three categories, invalid citations, changed
 facts/policies, revocation, financial recommendation mismatch, model timeout, call budget,
 privacy, tracing suppression and zero business writes. They do not establish live-model
-accuracy. Stage 2 still needs held-out agent evaluation, durable checkpoints, proposal
-handoff/approval integration, complaint classification, ingestion and Langfuse spans.
+accuracy. Stage 2 still needs held-out agent evaluation, complaint classification
+and operator policy ingestion. Durable phase recovery and optional tracing are implemented.
 
 Sources and design decisions: [ADR 0018](decisions/0018-langchain-langgraph-baseline.md).
 

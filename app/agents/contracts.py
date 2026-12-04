@@ -58,6 +58,7 @@ class AnalysisResult(Evidence):
     workflow_version: Literal["support-analysis-v1"] = "support-analysis-v1"
     financial_authority: Literal[False] = False
     financial_facts_hash: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
+    langfuse_trace_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")] | None = None
     status: Literal["recommendation", "escalated"]
     recommendation: Recommendation
     reason_code: str

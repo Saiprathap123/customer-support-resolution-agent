@@ -12,6 +12,8 @@ from sqlalchemy.orm import Session
 
 from app.auth.access import AccessDenied, OrderNotFound, OrderSummary, read_order
 from app.auth.tokens import Identity
+from app.observability.context import WorkflowTrace
+from app.observability.langfuse import AgentTrace
 from app.providers.client import MockProviderClient
 from app.schemas.eligibility import EligibilityResult, Evidence
 from app.schemas.investigation import InvestigationResult
@@ -53,6 +55,11 @@ class RunBudget:
         self.config, self.clock, self.started = config, clock, clock()
         self.steps = self.model_calls = self.reserved_tokens = self.reserved_cost_microusd = 0
         self.halted_reason: str | None = None
+        self.on_change: Callable[[], None] | None = None
+
+    def changed(self) -> None:
+        if self.on_change:
+            self.on_change()
 
     def check_time(self) -> None:
         self.remaining_seconds()
@@ -73,6 +80,7 @@ class RunBudget:
         if self.steps >= self.config.max_steps:
             raise BudgetExceeded("STEP_BUDGET_EXCEEDED")
         self.steps += 1
+        self.changed()
 
     def reserve_model_call(self, *, max_tokens: int, max_cost_microusd: int) -> None:
         if type(max_tokens) is not int or max_tokens < 1:
@@ -91,6 +99,7 @@ class RunBudget:
         self.model_calls += 1
         self.reserved_tokens += max_tokens
         self.reserved_cost_microusd += max_cost_microusd
+        self.changed()
 
 
 class OrderArguments(Evidence):
@@ -143,6 +152,9 @@ class AgentHarness:
         self.config, self.identity, self.session_factory = config, identity, session_factory
         self.provider_factory = provider_factory
         self.budget = RunBudget(config)
+        self.trace: AgentTrace | None = None
+        self.trace_factory: Callable[[WorkflowTrace], AgentTrace] | None = None
+        self.model_fingerprint: dict = {}
 
     def run_tool(
         self, raw_call: object

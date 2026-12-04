@@ -43,6 +43,17 @@ def test_handoff_creates_one_pending_proposal_and_replays_without_model(committe
         evidence = get_agent_evidence(db, case.identity, first.view.assessment.proposal.id)
         assert evidence == first.view.evidence
 
+    # Source seals written before optional tracing fields must remain readable.
+    with Session(case.engine) as db, db.begin():
+        row = db.get(WorkflowRun, first.view.assessment.id)
+        snapshot = dict(row.config_snapshot)
+        source = dict(snapshot["agent_evidence"])
+        source.pop("langfuse_trace_id")
+        snapshot["agent_evidence"] = source
+        row.config_snapshot = snapshot
+    with Session(case.engine) as db:
+        assert get_agent_evidence(db, case.identity, first.view.assessment.proposal.id) == evidence
+
 
 @pytest.mark.parametrize("mode", ["forged", "timeout"])
 def test_blocked_analysis_creates_no_financial_records(committed_assessment_case, mode):

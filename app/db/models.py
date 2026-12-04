@@ -334,6 +334,49 @@ class Ticket(TenantRecord, Base):
     )
 
 
+class AgentRun(TenantRecord, Base):
+    __tablename__ = "agent_runs"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        UniqueConstraint("tenant_id", "initiating_binding_id", "ticket_id", "request_id"),
+        tenant_key("ticket_id", "tickets"),
+        tenant_key("initiating_binding_id", "access_bindings"),
+        CheckConstraint("status IN ('running', 'completed', 'blocked')", name="agent_status"),
+        CheckConstraint("elapsed_ms >= 0", name="agent_elapsed"),
+        CheckConstraint("expires_at > created_at", name="agent_expiry"),
+        Index("ix_agent_runs_tenant_ticket", "tenant_id", "ticket_id"),
+    )
+    ticket_id: Mapped[UUID]
+    initiating_binding_id: Mapped[UUID]
+    request_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
+    reason_code: Mapped[str | None] = mapped_column(String(100))
+    config_hash: Mapped[str] = mapped_column(String(64))
+    trace_id: Mapped[str] = mapped_column(String(32))
+    lease_token: Mapped[UUID | None]
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    elapsed_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    budget: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    model_inflight: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    result: Mapped[dict | None] = mapped_column(JSONB)
+
+
+class AgentCheckpoint(TenantRecord, Base):
+    __tablename__ = "agent_checkpoints"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        UniqueConstraint("tenant_id", "run_id", "checkpoint_id"),
+        tenant_key("run_id", "agent_runs"),
+    )
+    run_id: Mapped[UUID]
+    checkpoint_id: Mapped[str] = mapped_column(String(64))
+    parent_id: Mapped[str | None] = mapped_column(String(64))
+    checkpoint: Mapped[dict] = mapped_column(JSONB)
+    info_snapshot: Mapped[dict] = mapped_column(JSONB)
+    writes: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+
+
 class WorkflowRun(TenantRecord, Base):
     __tablename__ = "workflow_runs"
     __table_args__ = (

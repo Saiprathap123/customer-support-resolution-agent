@@ -37,6 +37,8 @@ def test_migration_round_trip_and_no_metadata_drift(schema_factory) -> None:
                 "approvals",
                 "refund_operations",
                 "audit_events",
+                "agent_runs",
+                "agent_checkpoints",
             }
             command.check(config)
             command.downgrade(config, "base")

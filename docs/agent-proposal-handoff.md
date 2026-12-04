@@ -53,14 +53,19 @@ write authority, case facts, the complete financial snapshot, eligibility and ex
 citations. No transaction stays open during model/provider HTTP. A mismatch rolls back the
 assessment, proposal and audit rows together and returns a retryable 409. Concurrent identical
 requests produce one committed proposal, though they may duplicate model work; a database
-serialization race can return `HANDOFF_RETRY`. Retry using the same request ID.
+serialization race can return `HANDOFF_RETRY`; retry that conflict with the same request
+ID. A durable completed analysis with `HANDOFF_EVIDENCE_CHANGED` needs inspection of the
+changed facts and a new analysis request UUID; replay preserves its historical result.
 
 The workflow stores source evidence at creation. An append-only audit event binds its hash
 to the immutable proposal payload hash. Inspection validates this seal and returns 409 for
 missing or altered evidence. Audit evidence is separate from observability. Manual proposals
 have no agent source record and return `AGENT_EVIDENCE_INVALID` on this endpoint.
 
-This is a synchronous prototype command. It adds neither durable graph checkpoints nor
-background resume, hosted Langfuse spans, automatic approval requests, aggregate spend
-limits, policy ingestion or live payment integration. A process failure before commit can
-require another analysis; a committed result can be replayed. No new account or key is needed.
+This synchronous prototype command now uses [durable analysis and optional Langfuse
+tracing](durable-agent-and-tracing.md). Repeating the request UUID can recover saved analysis;
+uncertain model phases are blocked instead of silently repeated. Completed blocked analyses
+are cached by the durable API, though the standalone handoff service does not cache them.
+Background resume, automatic approval requests, aggregate spend limits, operator policy
+ingestion and live payment integration remain pending. Langfuse credentials are optional;
+the existing Groq key remains sufficient for analysis.

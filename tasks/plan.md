@@ -1,5 +1,18 @@
 # Current plan: finish the resolution path, then ship one traced agent
 
+## Implemented batch: durable analysis and optional Langfuse export (2026-12-04)
+
+Follow ADR 0020. Add scoped run/checkpoint schema and migration; restore typed graph
+state and durable budgets; fence concurrent execution and stop uncertain model replay.
+Add explicit start/inspect/resume APIs and connect proposal creation to durable runs.
+Implement redacted OTLP/HTTP JSON tracing with failure isolation. Test restart at phase
+boundaries, stale evidence, revocation, competing resumes, budget preservation and
+telemetry failures; document dependency tradeoffs, run full CI and push tested commits.
+Local checks: 296 unit tests pass; focused checkpoint, handoff, API and schema tests pass,
+including a separate Python process resuming validation with zero repeated model calls.
+Full branch CI is the final gate. Live Langfuse dashboard visibility is a user-run
+synthetic smoke check; credentials are optional and no hosted call is made by CI.
+
 ## Completed implementation: deterministic agent-to-proposal handoff (2026-12-04)
 
 Implement ADR 0019: explicit server-owned analysis command, per-binding request replay,

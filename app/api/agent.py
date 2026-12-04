@@ -1,5 +1,6 @@
+import asyncio
 from typing import Annotated
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Body, Depends, Request, Security
 from fastapi.responses import JSONResponse
@@ -8,16 +9,21 @@ from sqlalchemy.orm import Session
 from app.agents.contracts import AnalysisResult
 from app.agents.workflow import run_analysis
 from app.api.dependencies import IdentityDependency, SessionDependency
+from app.auth.access import resolve_access
 from app.auth.tokens import Identity
 from app.config import Settings
 from app.harness.gateway import GroqGateway
 from app.harness.runtime import AgentConfig, AgentHarness
+from app.observability.context import workflow_trace
+from app.observability.langfuse import AgentTrace
 from app.providers.client import MockProviderClient
 from app.schemas.agent_proposals import AgentProposalEvidence, AgentProposalView
 from app.schemas.assessments import AssessmentRequest
 from app.schemas.common import ErrorResponse
 from app.schemas.eligibility import Evidence
-from app.services.agent_handoff import create_agent_proposal, get_agent_evidence
+from app.services.agent_handoff import HandoffConflict, create_agent_proposal, get_agent_evidence
+from app.services.agent_runs import AgentRunView, execute_run, inspect_run, resume_run
+from app.services.tickets import get_ticket
 
 
 class AnalysisRequest(Evidence):
@@ -64,7 +70,7 @@ def agent_router(
         )
 
     def harness(request: Request, caller: Identity) -> AgentHarness:
-        return AgentHarness(
+        runtime = AgentHarness(
             analysis_config(),
             caller,
             lambda: Session(request.app.state.engine),
@@ -72,6 +78,48 @@ def agent_router(
                 base_url=settings.mock_provider_base_url,
                 timeout_seconds=settings.mock_provider_timeout_seconds,
             ),
+        )
+        runtime.trace_factory = lambda context: AgentTrace(settings, context)
+        runtime.model_fingerprint = {
+            "model": settings.groq_model,
+            "input_rate": settings.groq_input_cost_microusd_per_million,
+            "output_rate": settings.groq_output_cost_microusd_per_million,
+        }
+        return runtime
+
+    @router.post("/tickets/{ticket_id}/agent-runs", response_model=AgentRunView)
+    async def start_run(
+        ticket_id: UUID,
+        request: Request,
+        caller: Annotated[Identity, Security(identity)],
+        payload: AssessmentRequest,
+    ):
+        if not settings.agent_enabled:
+            return disabled()
+        result = await execute_run(harness(request, caller), ticket_id, payload.request_id, gateway)
+        return JSONResponse(
+            content=result.model_dump(mode="json"), headers={"Cache-Control": "no-store"}
+        )
+
+    @router.get("/agent-runs/{run_id}", response_model=AgentRunView)
+    def read_run(run_id: UUID, request: Request, caller: Annotated[Identity, Security(identity)]):
+        result = inspect_run(harness(request, caller), run_id)
+        return JSONResponse(
+            content=result.model_dump(mode="json"), headers={"Cache-Control": "no-store"}
+        )
+
+    @router.post("/agent-runs/{run_id}/resume", response_model=AgentRunView)
+    async def resume(
+        run_id: UUID,
+        request: Request,
+        caller: Annotated[Identity, Security(identity)],
+        payload: Annotated[AnalysisRequest | None, Body()] = None,
+    ):
+        if not settings.agent_enabled:
+            return disabled()
+        result = await resume_run(harness(request, caller), run_id, gateway)
+        return JSONResponse(
+            content=result.model_dump(mode="json"), headers={"Cache-Control": "no-store"}
         )
 
     @router.post(
@@ -88,7 +136,16 @@ def agent_router(
         """Run analysis and deterministically create a proposal requiring separate approval."""
         if not settings.agent_enabled:
             return disabled()
-        result = await create_agent_proposal(harness(request, caller), ticket_id, payload, gateway)
+
+        async def durable(runtime, ticket_id, factory):
+            saved = await execute_run(runtime, ticket_id, payload.request_id, factory)
+            if saved.result is None:
+                raise HandoffConflict(saved.reason_code or "AGENT_RUN_INCOMPLETE")
+            return saved.result
+
+        result = await create_agent_proposal(
+            harness(request, caller), ticket_id, payload, gateway, analysis_runner=durable
+        )
         headers = {"Cache-Control": "no-store"}
         if result.view.assessment:
             headers["Location"] = f"/workflow-runs/{result.view.assessment.id}"
@@ -120,7 +177,21 @@ def agent_router(
         """Run bounded advisory analysis. This neither creates nor executes a financial proposal."""
         if not settings.agent_enabled:
             return disabled()
-        result = await run_analysis(harness(request, caller), ticket_id, gateway)
+        runtime = harness(request, caller)
+
+        def context():
+            with runtime.session_factory() as db:
+                access = resolve_access(db, caller)
+                get_ticket(db, caller, ticket_id)
+                return workflow_trace(uuid4(), access.tenant_id, ticket_id)
+
+        runtime.trace = AgentTrace(settings, await asyncio.to_thread(context))
+        try:
+            with runtime.trace.span("analysis.advisory", "span"):
+                result = await run_analysis(runtime, ticket_id, gateway)
+                runtime.trace.outcome(result.reason_code, result.status)
+        finally:
+            await runtime.trace.export()
         return JSONResponse(
             content=result.model_dump(mode="json"), headers={"Cache-Control": "no-store"}
         )

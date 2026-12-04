@@ -15,6 +15,7 @@ class AgentProposalEvidence(Evidence):
     ticket_id: UUID
     initiating_binding_id: UUID
     analysis_id: UUID
+    langfuse_trace_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")] | None = None
     workflow_version: Literal["support-analysis-v1"]
     validated_at: Timestamp
     financial_facts_hash: Digest
