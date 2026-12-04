@@ -245,6 +245,32 @@ engine.dispose()
     }
 
 
+def test_pending_model_writes_survive_checkpoint_commit_interruption(
+    committed_assessment_case, monkeypatch
+):
+    from app.agents.checkpoints import PostgresCheckpoints
+
+    case = committed_assessment_case
+    original = PostgresCheckpoints.put
+
+    def interrupted(self, config, checkpoint, metadata, new_versions):
+        if "decision" in checkpoint["channel_values"]:
+            raise RuntimeError("interrupted checkpoint commit")
+        return original(self, config, checkpoint, metadata, new_versions)
+
+    monkeypatch.setattr(PostgresCheckpoints, "put", interrupted)
+    harness, factory, calls = runner(case)
+    request_id = uuid4()
+    with pytest.raises(RuntimeError, match="interrupted checkpoint commit"):
+        asyncio.run(execute_run(harness, case.ticket_id, request_id, factory))
+    assert len(calls) == 4
+    monkeypatch.setattr(PostgresCheckpoints, "put", original)
+    fresh, factory2, calls2 = runner(case)
+    resumed = asyncio.run(execute_run(fresh, case.ticket_id, request_id, factory2))
+    assert resumed.status == "completed" and resumed.result.recommendation == "request_approval"
+    assert not calls2
+
+
 @pytest.mark.parametrize("phase", ["stale", "revoked", "expired", "busy", "config", "budget"])
 def test_resume_revalidates_authority_state_and_budget(
     committed_assessment_case, monkeypatch, phase

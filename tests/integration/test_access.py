@@ -117,6 +117,7 @@ def test_downgrade_refuses_to_discard_runless_audit_evidence(schema_factory):
     with schema_factory() as engine, engine.begin() as connection:
         config = migration_config(connection)
         command.upgrade(config, "head")
+        original_revision = connection.scalar(text("SELECT version_num FROM alembic_version"))
         connection.execute(
             text(
                 "INSERT INTO audit_events (id, tenant_id, actor, event_type) "
@@ -128,6 +129,5 @@ def test_downgrade_refuses_to_discard_runless_audit_evidence(schema_factory):
             command.downgrade(config, "0001_business_schema")
         assert connection.scalar(text("SELECT count(*) FROM audit_events")) == 1
         assert (
-            connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0005_policy_search"
+            connection.scalar(text("SELECT version_num FROM alembic_version")) == original_revision
         )
