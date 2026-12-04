@@ -55,8 +55,8 @@ It is excluded from version control and build artifacts; adoption requires revie
 
 ## Architecture
 
-FastAPI validates requests; deterministic services will enforce ownership, business
-rules and execution. PostgreSQL will store business facts, approvals, refund operations
+FastAPI validates requests; deterministic services enforce ownership, business
+rules and execution. PostgreSQL stores business facts, approvals, refund operations
 and audit events. Provider adapters use mocks. PostgreSQL lexical retrieval supplies
 policy evidence. LangChain handles the bounded model/tool loop inside LangGraph;
 deterministic services retain financial enforcement.
@@ -146,7 +146,8 @@ your login to a synthetic customer, prove isolation and inspect the implementati
 The local operator command previews by default and commits only with `--apply`.
 The [mock-provider walkthrough](docs/mock-providers-walkthrough.md) explains the separate
 loopback simulator, explicit bootstrap, configurable failures and restart recovery. It
-needs no new keys. Product routes are not yet wired to provider calls.
+needs no new keys. Investigation, refund execution/recovery and ticket synchronization
+use these mock provider adapters.
 
 ## Checks and tests
 
@@ -201,8 +202,8 @@ Dates are anchored at 2026-12-01 12:00 UTC and do not move forward on reruns. Fa
 a local fixed seed and the locked dependency version. No scraping or model calls occur.
 See the [seed walkthrough](docs/seed-data-walkthrough.md) for scenarios and limitations.
 
-Auth0 was selected for the upcoming authentication feature; account configuration,
-token validation and roles are not implemented yet. Frontend framework selection remains
+Auth0 token verification and explicit database role/ownership bindings are implemented;
+follow the walkthroughs above to connect your login. Frontend framework selection remains
 deferred; FastAPI continues to own the business API.
 
 ## Planning documents

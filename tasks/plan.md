@@ -1,13 +1,17 @@
 # Current plan: finish the resolution path, then ship one traced agent
 
-## Active slice: deterministic agent-to-proposal handoff (2026-12-04)
+## Completed implementation: deterministic agent-to-proposal handoff (2026-12-04)
 
 Implement ADR 0019: explicit server-owned analysis command, per-binding request replay,
 final serializable snapshot/citation checks, atomic proposal/source/audit persistence
 and scoped evidence inspection. Test stale facts, policy changes, revocation, tampering,
 concurrency and rollback. Review, commit/push and verify CI on the existing branch.
-Human approval and financial execution remain separate. No checkpoints or hosted tracing
-in this slice; those are the next milestones.
+Human approval and financial execution remain separate. Local verification: 289 unit
+tests and 18 handoff/API tests pass; the 14 existing framework analysis tests also pass.
+Removing the financial snapshot comparison in an isolated process makes the payment
+reference regression fail, confirming that test detects a weakened guard. Static review
+of d9ba07b found no required findings. Full CI results are linked from the commit.
+No checkpoints or hosted tracing in this slice; those are the next milestones.
 
 ## Completed slice: first LangChain/LangGraph analysis path (2026-12-03)
 
