@@ -8,7 +8,9 @@ the existing services. A model cannot authenticate, approve or execute a refund.
 
 - [First LangChain + LangGraph analysis path](first-agent.md): bounded evidence-selection
   agent, shared gateway/harness budget, opt-in API and final snapshot/citation validation.
-  Advisory only; no proposal creation or durable graph checkpoints yet.
+  The advisory API stays read-only; the explicit [proposal handoff](agent-proposal-handoff.md)
+  creates a deterministic pending proposal with sealed source evidence and successful-request
+  replay. Durable graph checkpoints are still pending.
 
 - POST `/refund-operations/{id}/sync-ticket` after provider-confirmed refund success.
   It verifies the external ticket before completing the workflow. A timeout or mismatched
@@ -47,7 +49,7 @@ It still needs our held-out evaluation; schema compliance does not prove busines
 
 ## Next build batch
 
-Add durable checkpoints, deterministic proposal handoff, Langfuse observations and operator
+Add durable checkpoints, Langfuse observations and operator
 policy ingestion to the first LangChain/LangGraph path. Category-specific keyword hints
 cover the frozen evidence labels, but raw-question retrieval remains 2/8; held-out live
 agent evaluation and complaint classification are still required. The seeded policy

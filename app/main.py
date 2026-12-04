@@ -28,6 +28,7 @@ from app.auth.tokens import AuthenticationError, TokenVerifier
 from app.config import Settings, get_settings
 from app.db.session import make_engine
 from app.schemas.common import ErrorResponse
+from app.services.agent_handoff import HandoffConflict
 from app.services.approvals import ApprovalConflict, ApprovalNotFound
 from app.services.assessments import AssessmentFormatError, AssessmentNotFound, ProposalNotFound
 from app.services.investigation import CaseChanged, CaseDataError
@@ -118,7 +119,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.token_verifier = TokenVerifier(settings) if settings.auth0_domain else None
     app.add_middleware(RequestLoggingMiddleware)
     identity_dependency, session_dependency = auth_dependencies(settings)
-    app.include_router(agent_router(settings, identity_dependency))
+    app.include_router(agent_router(settings, identity_dependency, session_dependency))
     app.include_router(auth_router(identity_dependency, session_dependency))
     app.include_router(ticket_router(identity_dependency, session_dependency))
     app.include_router(assessment_router(identity_dependency, session_dependency))
@@ -126,6 +127,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(investigation_router(settings, identity_dependency, session_dependency))
     app.include_router(approval_router(identity_dependency, session_dependency))
     app.include_router(refund_router(settings, identity_dependency, session_dependency))
+
+    @app.exception_handler(HandoffConflict)
+    async def handoff_error(request: Request, exc: HandoffConflict) -> JSONResponse:
+        return JSONResponse(
+            status_code=409,
+            content=ErrorResponse(
+                error_code=exc.code,
+                retryable=exc.retryable,
+                message="Agent proposal could not be completed",
+            ).model_dump(),
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.exception_handler(CaseDataError)
     @app.exception_handler(CaseChanged)

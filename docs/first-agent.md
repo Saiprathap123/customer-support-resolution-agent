@@ -75,8 +75,10 @@ Restart the API, authorize in `/docs`, and POST to
 Caller-supplied model, tenant and budget fields are rejected. All responses use no-store.
 
 A successful eligible-refund analysis recommends `request_approval` with policy citations
-and the server's eligibility result. It does not create an ActionProposal. To continue,
-use the existing assessment API and independent reviewer flow. Shipping analysis reports
+and the server's eligibility result. It does not create an ActionProposal. The separate
+[proposal handoff command](agent-proposal-handoff.md) runs server-owned analysis, creates a
+deterministically checked proposal and preserves sealed evidence for independent review.
+Shipping analysis reports
 the provider status; damaged-item analysis requests information/human review.
 
 Repeating POST starts a new analysis/model budget; replay/resume is not implemented.

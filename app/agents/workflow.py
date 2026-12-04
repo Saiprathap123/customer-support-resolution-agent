@@ -24,7 +24,8 @@ from app.harness.runtime import AgentHarness, BudgetExceeded, ToolViolation
 from app.schemas.eligibility import EligibilityResult, Evidence
 from app.schemas.investigation import CaseSnapshot, InvestigationResult
 from app.schemas.policies import PolicyPassage, PolicySearchRequest
-from app.services.assessments import preview_eligibility
+from app.services.assessments import read_eligibility_facts
+from app.services.eligibility import evaluate_refund
 from app.services.investigation import read_case_snapshot
 from app.services.refund_facts import digest
 from app.services.tickets import TicketNotFound, get_ticket
@@ -50,6 +51,7 @@ class AnalysisState(TypedDict, total=False):
     decision: AgentDecision
     citations: tuple[PolicyPassage, ...]
     blocked: str
+    financial_facts_hash: str
 
 
 def material(snapshot: CaseSnapshot) -> str:
@@ -153,11 +155,15 @@ class AnalysisWorkflow:
                 raise AnalysisGuard("CASE_CHANGED_RETRY")
             self.ledger.revalidate(db, now=now)
             self.harness.budget.step()
-            latest = preview_eligibility(db, self.harness.identity, self.ticket_id, now=now)
+            financial_facts = read_eligibility_facts(db, self.harness.identity, self.ticket_id)
+            latest = evaluate_refund(financial_facts, now=now)
             if latest != eligibility:
                 raise AnalysisGuard("ELIGIBILITY_CHANGED_RETRY")
         self.harness.budget.check_time()
-        return {"citations": selected}
+        return {
+            "citations": selected,
+            "financial_facts_hash": digest(financial_facts.model_dump(mode="json")),
+        }
 
     async def validate(self, state: AnalysisState) -> AnalysisState:
         return await asyncio.to_thread(self.validate_sync, state)
@@ -232,6 +238,7 @@ async def run_analysis(
     return AnalysisResult(
         analysis_id=uuid4(),
         ticket_id=ticket_id,
+        financial_facts_hash=None if error else state["financial_facts_hash"],
         status="escalated" if error or recommendation == "escalate" else "recommendation",
         recommendation=recommendation,
         reason_code=reason,

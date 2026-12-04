@@ -20,6 +20,7 @@ from app.db.models import (
     WorkflowRun,
 )
 from app.observability.context import workflow_trace
+from app.schemas.agent_proposals import AgentProposalEvidence
 from app.schemas.assessments import (
     AssessmentOutput,
     AssessmentRequest,
@@ -27,7 +28,7 @@ from app.schemas.assessments import (
     ProposalPayload,
     ProposalView,
 )
-from app.schemas.eligibility import EligibilityResult, Outcome
+from app.schemas.eligibility import EligibilityResult, Outcome, RefundFacts
 from app.services.eligibility import EXECUTION_CAP_MINOR, RULESET, evaluate_refund
 from app.services.refund_facts import digest, load_refund_facts
 from app.services.tickets import TicketNotFound, scoped_tickets
@@ -121,6 +122,11 @@ def _view(db: Session, run: WorkflowRun) -> AssessmentView:
 def preview_eligibility(
     db: Session, identity: Identity, ticket_id: UUID, *, now: datetime
 ) -> EligibilityResult:
+    return evaluate_refund(read_eligibility_facts(db, identity, ticket_id), now=now)
+
+
+def read_eligibility_facts(db: Session, identity: Identity, ticket_id: UUID) -> RefundFacts:
+    """Return authorized financial evidence; callers own transaction isolation."""
     access = resolve_access(db, identity)
     ticket = db.scalar(scoped_tickets(access).where(Ticket.id == ticket_id))
     if ticket is None:
@@ -132,11 +138,21 @@ def preview_eligibility(
     )
     if order is None:
         raise TicketNotFound()
-    return evaluate_refund(load_refund_facts(db, ticket, order), now=now)
+    return load_refund_facts(db, ticket, order)
+
+
+def assessment_run_id(tenant_id: UUID, ticket_id: UUID, request_id: UUID) -> UUID:
+    return uuid5(RUN_NAMESPACE, f"{tenant_id}:{ticket_id}:{request_id}")
 
 
 def assess_ticket(
-    db: Session, identity: Identity, ticket_id: UUID, request: AssessmentRequest, *, now: datetime
+    db: Session,
+    identity: Identity,
+    ticket_id: UUID,
+    request: AssessmentRequest,
+    *,
+    now: datetime,
+    agent_evidence: AgentProposalEvidence | None = None,
 ) -> AssessmentResult:
     access = resolve_access(db, identity)
     if access.role not in (AccessRole.CUSTOMER, AccessRole.SUPPORT):
@@ -162,7 +178,7 @@ def assess_ticket(
     )
     if ticket is None:
         raise TicketNotFound()
-    run_id = uuid5(RUN_NAMESPACE, f"{access.tenant_id}:{ticket.id}:{request.request_id}")
+    run_id = assessment_run_id(access.tenant_id, ticket.id, request.request_id)
     existing = db.scalar(
         select(WorkflowRun)
         .execution_options(populate_existing=True)
@@ -198,6 +214,9 @@ def assess_ticket(
             "facts": facts.model_dump(mode="json"),
             "facts_hash": evidence_hash,
             "execution_cap_minor": EXECUTION_CAP_MINOR,
+            **(
+                {"agent_evidence": agent_evidence.model_dump(mode="json")} if agent_evidence else {}
+            ),
         },
         output=AssessmentOutput(schema_version=1, eligibility=result).model_dump(mode="json"),
     )

@@ -20,7 +20,8 @@ synchronization with provider verification is implemented, together with workflo
 correlation. Early Stage 2 includes a read-only typed tool harness, run budgets and a
 bounded Groq structured-generation gateway with an explicit synthetic smoke command.
 Scoped PostgreSQL policy retrieval with effective dates and content-bound citations is
-implemented. A bounded LangChain agent now runs inside LangGraph for advisory analysis;
+implemented. A bounded LangChain agent now runs inside LangGraph for advisory analysis,
+with an explicit deterministic proposal handoff and sealed source evidence;
 durable graph checkpoints and SDK trace export follow.
 
 The complete prototype targets one electronics retailer and INR, with synthetic records
@@ -46,6 +47,8 @@ shipping-provider observation. See the [investigation walkthrough](docs/case-inv
 The first [LangChain + LangGraph analysis path](docs/first-agent.md) now uses those tools
 for validated advisory recommendations. Hosted execution is opt-in (`AGENT_ENABLED=false`
 by default); durable graph resume and hosted trace export remain pending.
+The separate [agent proposal command](docs/agent-proposal-handoff.md) creates a pending
+refund proposal after fresh deterministic checks. Human approval remains a separate step.
 
 The earlier untested implementation is preserved locally under ignored `.draft/initial-backend/`.
 It is excluded from version control and build artifacts; adoption requires review/tests.

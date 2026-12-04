@@ -74,12 +74,13 @@ LangGraph, MCP, Shopify, or OpenTelemetry in this stage.
 - [x] Scoped lexical policy retrieval with references, effective dates and citation validation.
 - [ ] Operator policy ingestion/versioning workflow beyond synthetic seed data.
 - [x] Typed read tools with injected identity and service-enforced authorization.
-      Agent proposal integration remains part of the first graph milestone.
+      Explicit agent-to-proposal handoff reuses the deterministic assessment service.
 - [x] Read-only harness core: typed calls, injected identity, allowlists and run budgets.
 - [x] Bounded hosted model gateway and synthetic smoke test; no automatic retries/fallback.
 - [ ] Structured agent final output and trace export.
 - [x] LangChain evidence-selection baseline inside LangGraph state/routing; advisory only.
-- [ ] Persistent graph checkpoints and deterministic proposal handoff.
+- [x] Deterministic agent proposal handoff, sealed evidence and successful-request replay.
+- [ ] Persistent graph checkpoints and resume.
 - [ ] Evidence-backed proposals and agent/tool/retrieval observations in Langfuse.
 - [ ] Add specialist agents only if evaluation supports them.
 

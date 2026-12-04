@@ -1,6 +1,15 @@
 # Current plan: finish the resolution path, then ship one traced agent
 
-## Active slice: first LangChain/LangGraph analysis path (2026-12-03)
+## Active slice: deterministic agent-to-proposal handoff (2026-12-04)
+
+Implement ADR 0019: explicit server-owned analysis command, per-binding request replay,
+final serializable snapshot/citation checks, atomic proposal/source/audit persistence
+and scoped evidence inspection. Test stale facts, policy changes, revocation, tampering,
+concurrency and rollback. Review, commit/push and verify CI on the existing branch.
+Human approval and financial execution remain separate. No checkpoints or hosted tracing
+in this slice; those are the next milestones.
+
+## Completed slice: first LangChain/LangGraph analysis path (2026-12-03)
 
 User explicitly selects both frameworks and requests faster development. Follow ADR 0018:
 LangGraph coordinates a LangChain create_agent loop over the existing bounded gateway
